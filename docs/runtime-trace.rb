@@ -93,6 +93,7 @@ if defined?(Graphics) && Graphics.respond_to?(:update)
   owner.define_method(:update) do |*args, &block|
     result = original.bind(self).call(*args, &block)
     SafariTrace.after_frame
+    SafariVxCheats.tick if defined?(SafariVxCheats) && !defined?(RGSS_VERSION)
     result
   end
 end
