@@ -3,7 +3,7 @@
 body{background:#111827;color:white;font:16px system-ui;margin:12px}button,input{font:inherit;margin:5px;padding:12px}canvas{touch-action:none;display:block;width:100%;max-height:55vh;object-fit:contain;background:black}#pad{display:flex;justify-content:space-between;touch-action:none;user-select:none}#pad button{min-width:54px;min-height:48px;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#pad{-webkit-touch-callout:none;-webkit-user-select:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
 html,body,button,label,canvas,#pad,#pad *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button{-webkit-tap-highlight-color:transparent}#log,#log *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button,button *,#pad,#pad *,canvas{ -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none;touch-action:manipulation}#pad,#pad *,canvas{touch-action:none}#copylog{touch-action:none}
-</style></head><body><h2>mkxp-z / CRuby V51</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを現在のセーブにする</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioBuffer" type="checkbox">音切れ対策（音声バッファを拡大・試験）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><button id="start">起動</button><p><span id="hud">計測待機</span></p><canvas id="canvas" width="544" height="416"></canvas><div id="pad"><div><button data-key="ArrowUp">↑</button><br><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div><button data-key="z">Z</button><button data-key="x">X</button><br><button data-key="Shift">Shift</button><button data-key="Escape">Menu</button></div></div><button id="openCheats" hidden>チート</button><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox" checked>診断ログ表示</label><pre id="log"></pre><script type="module">
+</style></head><body><h2>mkxp-z / CRuby V52</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioBuffer" type="checkbox">音切れ対策（音声バッファを拡大・試験）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><button id="start">起動</button><p><span id="hud">計測待機</span></p><canvas id="canvas" width="544" height="416"></canvas><div id="pad"><div><button data-key="ArrowUp">↑</button><br><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div><div><button data-key="z">Z</button><button data-key="x">X</button><br><button data-key="Shift">Shift</button><button data-key="Escape">Menu</button></div></div><button id="openCheats" hidden>チート</button><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox" checked>診断ログ表示</label><pre id="log"></pre><script type="module">
 const $=id=>document.getElementById(id), logs=[];
 const crashKey='rgss2-v33-launch-stage';
 const historyKey='rgss2-v40-crash-log';
@@ -378,9 +378,22 @@ function encodeSaveBytes(bytes) {
   }
   return btoa(binary);
 }
+async function pendingArkSaves(dir) {
+  let store;
+  try { store = await dir.getDirectoryHandle('ark-pending'); }
+  catch (error) { if (error.name === 'NotFoundError') return new Map(); throw error; }
+  const pending = new Map();
+  for await (const [slot, handle] of store.entries()) {
+    if (handle.kind !== 'file' || !isHash(slot)) continue;
+    const path = await (await handle.getFile()).text();
+    if (isCloudSavePath(path) && await sha256(path) === slot) pending.set(slot, path);
+  }
+  return pending;
+}
 async function prepareDriveSaves(dir, game, connection) {
   const saves = await dir.getDirectoryHandle('saves', {create:true});
   const metadata = await dir.getDirectoryHandle('drive-sync-v1', {create:true});
+  const arkPending = await pendingArkSaves(dir);
   const local = new Map();
   const conflicts = new Set();
   const remote = new Map();
@@ -398,6 +411,7 @@ async function prepareDriveSaves(dir, game, connection) {
     remote.set(slot, hash);
   }
   for (const [slot, hash] of remote) {
+    if (arkPending.has(slot)) continue;
     const file = local.get(slot);
     if (file) {
       const localHash = await sha256(await (await file.handle.getFile()).arrayBuffer());
@@ -431,7 +445,7 @@ async function prepareDriveSaves(dir, game, connection) {
       return;
     }
     const slot = await sha256(path);
-    if (conflicts.has(slot) || uploaded.get(slot) === hash) return;
+    if (arkPending.has(slot) || conflicts.has(slot) || uploaded.get(slot) === hash) return;
     const result = await rpc('put', {slot, path, hash, expected: uploaded.get(slot) ?? null, data: encodeSaveBytes(bytes)});
     if (result.status === 'conflict') {
       conflicts.add(slot);
@@ -469,11 +483,6 @@ $('importArk').onclick = async () => {
       throw Error('保存済みゲームから RJ119804.zip を選んでください。');
     }
     if (file.size > 24 * 1024 * 1024) throw Error('ArKのセーブZIPが大きすぎます。');
-    const connection = drive;
-    if (!connection) throw Error('Googleドライブ同期の「接続」を押してから取り込んでください。');
-    if (connection.checking) await connection.checking;
-    if (!connection.ready || drive !== connection) throw Error('Googleドライブに接続してください。');
-    const rpc = (action, params = {}) => driveRequest({action, game, ...params}, connection);
     const zip = await zipLib();
     const reader = new zip.ZipReader(new zip.BlobReader(file));
     const incoming = new Map();
@@ -494,13 +503,8 @@ $('importArk').onclick = async () => {
       await reader.close();
     }
     if (![...incoming.keys()].some(name => name.startsWith('Save'))) throw Error('Save番号.rvdata が見つかりません。');
-    const remote = new Map();
-    for (const {slot, hash} of await rpc('list')) {
-      if (!isHash(slot) || !isHash(hash) || remote.has(slot)) throw Error('ドライブのセーブ一覧を確認できません。');
-      remote.set(slot, hash);
-    }
     const saves = await dir.getDirectoryHandle('saves', {create:true});
-    const metadata = await dir.getDirectoryHandle('drive-sync-v1', {create:true});
+    const pending = await dir.getDirectoryHandle('ark-pending', {create:true});
     const backups = await dir.getDirectoryHandle('ark-save-backups', {create:true});
     const backup = await backups.getDirectoryHandle(new Date().toISOString().replace(/[:.]/g, '-') + '-' + crypto.randomUUID(), {create:true});
     for (const {name, path, slot, hash} of incoming.values()) {
@@ -511,34 +515,88 @@ $('importArk').onclick = async () => {
         const previous = await handle.getFile();
         if (await sha256(await previous.arrayBuffer()) !== hash) await putLocal(backup, '端末-' + name, previous);
       }
-      const expected = remote.get(slot);
-      if (expected && expected !== hash) {
-        const previous = await rpc('get', {slot});
-        if (previous?.path !== path || previous.hash !== expected ||
-            typeof previous.data !== 'string' || previous.data.length > 2796204) throw Error('ドライブのバックアップを確認できません。');
-        const bytes = Uint8Array.from(atob(previous.data), ch => ch.charCodeAt(0));
-        if (await sha256(bytes) !== expected) throw Error('ドライブのバックアップのハッシュが一致しません。');
-        await putLocal(backup, 'Drive-' + name, bytes);
-      }
     }
-    for (const {path, bytes, hash, slot} of incoming.values()) {
-      const expected = remote.get(slot) ?? null;
-      if (expected !== hash) {
-        const result = await rpc('put', {slot, path, hash, expected, data:encodeSaveBytes(bytes)});
-        if (result.status !== 'ok' || result.hash !== hash) throw Error('ドライブのセーブが変更されたか、同期に失敗しました。');
-      }
+    for (const {path, bytes, slot} of incoming.values()) {
+      await putLocal(pending, slot, path);
       await putLocal(saves, encodeURIComponent(path), bytes);
-      await putLocal(metadata, slot, hash);
       written++;
       status.textContent = '取り込み中 ' + written + '/' + incoming.size;
     }
-    status.textContent = '同期完了 ' + written + ' 件。「起動」から続きが遊べます。';
-    cloudStatus('Googleドライブ保存済み ' + new Date().toLocaleTimeString());
+    status.textContent = '端末に ' + written + ' 件取り込みました。このまま起動できます。';
   } catch (error) {
     status.textContent = (written ? written + ' 件まで反映済み。' : '') + error.message;
   } finally {
     importingArk = false;
     $('importArk').disabled = false;
+  }
+};
+
+$('syncArk').onclick = async () => {
+  const status = $('arkStatus');
+  const game = savedGame;
+  if (!isHash(game) || $('start').disabled || instance || importingArk) {
+    status.textContent = '起動前に保存済みの外伝を選んでください。';
+    return;
+  }
+  importingArk = true;
+  $('syncArk').disabled = true;
+  let written = 0;
+  try {
+    const dir = await (await gameStore()).getDirectoryHandle(game);
+    const pending = await pendingArkSaves(dir);
+    if (!pending.size) {
+      status.textContent = 'Driveへ同期待ちの取り込みセーブはありません。';
+      return;
+    }
+    const connection = drive;
+    if (connection?.checking) await connection.checking;
+    if (!connection?.ready || drive !== connection) throw Error('先にGoogleドライブを接続してください。');
+    const rpc = (action, params = {}) => driveRequest({action, game, ...params}, connection, 45000);
+    const remote = new Map();
+    status.textContent = 'Driveのセーブ一覧を確認中…';
+    for (const {slot, hash} of await rpc('list')) {
+      if (!isHash(slot) || !isHash(hash) || remote.has(slot)) throw Error('ドライブのセーブ一覧を確認できません。');
+      remote.set(slot, hash);
+    }
+    const saves = await dir.getDirectoryHandle('saves');
+    const metadata = await dir.getDirectoryHandle('drive-sync-v1', {create:true});
+    const markers = await dir.getDirectoryHandle('ark-pending');
+    const backups = await dir.getDirectoryHandle('ark-save-backups', {create:true});
+    const backup = await backups.getDirectoryHandle(crypto.randomUUID(), {create:true});
+    for (const [slot, path] of pending) {
+      const name = path.split('/').at(-1);
+      status.textContent = 'Driveへ同期中 ' + name + '（' + written + '/' + pending.size + ' 件完了）';
+      const file = await (await saves.getFileHandle(encodeURIComponent(path))).getFile();
+      if (!file.size || file.size > 2 * 1024 * 1024) throw Error(name + ' を同期できません。');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const hash = await sha256(bytes);
+      const expected = remote.get(slot) ?? null;
+      if (expected !== hash) {
+        if (expected) {
+          const previous = await rpc('get', {slot});
+          if (previous?.path !== path || previous.hash !== expected ||
+              typeof previous.data !== 'string' || previous.data.length > 2796204) throw Error('Driveのバックアップを確認できません。');
+          const oldBytes = Uint8Array.from(atob(previous.data), ch => ch.charCodeAt(0));
+          if (await sha256(oldBytes) !== expected) throw Error('Driveのバックアップの照合に失敗しました。');
+          await putLocal(backup, 'Drive-' + name, oldBytes);
+        }
+        const result = await rpc('put', {slot, path, hash, expected, data:encodeSaveBytes(bytes)});
+        if (result.status !== 'ok' || result.hash !== hash) throw Error('Driveのセーブが変更されたか、同期に失敗しました。');
+      }
+      const current = await (await saves.getFileHandle(encodeURIComponent(path))).getFile();
+      if (await sha256(await current.arrayBuffer()) !== hash) throw Error('同期中に端末のセーブが変わりました。もう一度同期してください。');
+      await putLocal(metadata, slot, hash);
+      await markers.removeEntry(slot);
+      written++;
+    }
+    status.textContent = 'Drive同期完了 ' + written + ' 件';
+    cloudStatus('Googleドライブ保存済み ' + new Date().toLocaleTimeString());
+  } catch (error) {
+    status.textContent = (written ? written + ' 件の同期完了。' : '') + error.message + ' 端末のセーブで起動できます。';
+    log('ArK Drive sync: ' + error.message);
+  } finally {
+    importingArk = false;
+    $('syncArk').disabled = false;
   }
 };
 
