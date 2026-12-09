@@ -9,7 +9,7 @@ button,button *,#pad,#pad *,canvas{ -webkit-user-select:none!important;user-sele
 .pad-up{top:8px;left:50%;translate:-50% 0}.pad-right{right:8px;top:50%;translate:0 -50%}.pad-down{bottom:8px;left:50%;translate:-50% 0}.pad-left{left:8px;top:50%;translate:0 -50%}
 #padKnob{box-sizing:border-box;width:38%;aspect-ratio:1;top:50%;left:50%;margin:-19% 0 0 -19%;border-radius:50%;background:#e2e8f0;border:2px solid #94a3b8}
 #directionPad[data-active] #padKnob{background:#93c5fd}
-</style></head><body><h2>mkxp-z / CRuby V54</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioNonblocking" type="checkbox">音声待ちを回避（割り込み対策・試験）</label><label><input id="audioBuffer" type="checkbox">音切れ対策（音声バッファを拡大・試験）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><button id="start">起動</button><p><span id="hud">計測待機</span></p><canvas id="canvas" width="544" height="416"></canvas><div id="pad"><div id="directionPad" role="group" aria-label="移動パッド"><span class="pad-up" aria-hidden="true">↑</span><span class="pad-right" aria-hidden="true">→</span><span class="pad-down" aria-hidden="true">↓</span><span class="pad-left" aria-hidden="true">←</span><span id="padKnob" aria-hidden="true"></span></div><div><button data-key="z">Z</button><button data-key="x">X</button><br><button data-key="Shift">Shift</button><button data-key="Escape">Menu</button></div></div><button id="openCheats" hidden>チート</button><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox" checked>診断ログ表示</label><pre id="log"></pre><script type="module">
+</style></head><body><h2>mkxp-z / CRuby V55</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><button id="exportArK">ArK用セーブZIPを作成</button><a id="downloadArK" hidden download="ArkRPG-Saves-RJ119804.zip">ZIPをダウンロード</a><p id="exportArKStatus" role="status"></p><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioNonblocking" type="checkbox">音声待ちを回避（割り込み対策・試験）</label><label><input id="audioBuffer" type="checkbox">音切れ対策（音声バッファを拡大・試験）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><button id="start">起動</button><p><span id="hud">計測待機</span></p><canvas id="canvas" width="544" height="416"></canvas><div id="pad"><div id="directionPad" role="group" aria-label="移動パッド"><span class="pad-up" aria-hidden="true">↑</span><span class="pad-right" aria-hidden="true">→</span><span class="pad-down" aria-hidden="true">↓</span><span class="pad-left" aria-hidden="true">←</span><span id="padKnob" aria-hidden="true"></span></div><div><button data-key="z">Z</button><button data-key="x">X</button><br><button data-key="Shift">Shift</button><button data-key="Escape">Menu</button></div></div><button id="openCheats" hidden>チート</button><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox" checked>診断ログ表示</label><pre id="log"></pre><script type="module">
 const $=id=>document.getElementById(id), logs=[];
 const crashKey='rgss2-v33-launch-stage';
 const historyKey='rgss2-v40-crash-log';
@@ -632,7 +632,71 @@ $('exportArkBackup').onclick = async () => {
   }
 };
 
+// ArK expects the native VX save filenames at the root of the ZIP.
+async function makeArkExport(store) {
+  const gamePath = '/mkxp-z/Saves/16jc969u18gzrcpze17at28n/';
+  const files = new Map();
+  for await (const [encoded, handle] of store.entries()) {
+    if (handle.kind !== 'file') continue;
+    let path;
+    try { path = decodeURIComponent(encoded); } catch (_) { continue; }
+    const root = saveRoots.find(root => path.startsWith(root + gamePath));
+    if (!root) continue;
+    const name = path.slice((root + gamePath).length);
+    if (!/^(?:Save[1-9][0-9]?|PublicData)\.rvdata$/.test(name)) continue;
+    if (files.has(name) && root !== saveDirectory) continue;
+    const file = await handle.getFile();
+    const header = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+    if (header[0] !== 4 || header[1] !== 8) continue;
+    files.set(name, file);
+  }
+  if (![...files.keys()].some(name => name.startsWith('Save'))) {
+    throw Error('外伝のセーブが見つかりません。ゲーム内でセーブしてください。');
+  }
+  const zip = await zipLib();
+  const writer = new zip.ZipWriter(new zip.BlobWriter('application/zip'));
+  for (const [name, file] of [...files].sort(([a],[b]) => a.localeCompare(b))) {
+    await writer.add(name, new zip.BlobReader(file), {level:0});
+  }
+  return {blob: await writer.close(), count: files.size};
+}
+
+let saveMonitor;
+let arkDownloadUrl;
+$('exportArK').onclick = async () => {
+  const button = $('exportArK');
+  const link = $('downloadArK');
+  const status = $('exportArKStatus');
+  link.hidden = true;
+  if (arkDownloadUrl) URL.revokeObjectURL(arkDownloadUrl);
+  arkDownloadUrl = undefined;
+  const game = savedGame;
+  if (!game || importingArk || $('start').disabled) {
+    status.textContent = '保存済みゲームから外伝を選んでください。';
+    return;
+  }
+  button.disabled = true;
+  status.textContent = 'ArK用ZIPを作成中…';
+  try {
+    const dir = await (await gameStore()).getDirectoryHandle(game);
+    if (saveMonitor?.game === game) await saveMonitor.flush();
+    const store = await dir.getDirectoryHandle('saves');
+    const {blob, count} = await makeArkExport(store);
+    arkDownloadUrl = URL.createObjectURL(blob);
+    link.href = arkDownloadUrl;
+    link.hidden = false;
+    status.textContent = '外伝のセーブ ' + count + ' 件を準備しました。';
+  } catch (error) {
+    status.textContent = error.name === 'NotFoundError'
+      ? '端末にセーブが見つかりません。ゲーム内でセーブしてください。'
+      : error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+
 function monitorGameSaves(fs, dir, syncDrive) {
+  saveMonitor = {game:savedGame, flush};
   const button = $('flushSave');
   const status = $('saveStatus');
   const seen = new Map();
