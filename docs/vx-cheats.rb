@@ -2,7 +2,8 @@
 module SafariVxCheats
   @wall = false
   @open = false
-  ROOT = ["アイテム", "武器", "防具", "所持金 +10000", "壁抜け"].freeze
+  ROOT = ["アイテム", "武器", "防具", "所持金 +10000", "壁抜け", "パーティのレベルアップ"].freeze
+  LEVELS = 5
 
   def self.tick
     return if @open
@@ -73,7 +74,11 @@ module SafariVxCheats
         elsif Input.trigger?(Input::C)
           if catalog
             item = catalog[index]
-            if item
+            if item && category == LEVELS
+              before = item.level
+              item.change_level(before + quantity, false)
+              current_message = "#{item.name} Lv.#{before} → Lv.#{item.level}"
+            elsif item
               before = $game_party.item_number(item)
               $game_party.gain_item(item, quantity)
               added = $game_party.item_number(item) - before
@@ -89,6 +94,11 @@ module SafariVxCheats
             before = $game_party.gold
             $game_party.gain_gold(10_000)
             current_message = "所持金 +#{$game_party.gold - before}"
+          elsif index == LEVELS
+            category = index
+            catalog = $game_party.members.compact
+            index, quantity = 0, 1
+            current_message = catalog.empty? ? "対象のメンバーがいません" : ""
           else
             toggle_wall
             current_message = @wall ? "壁抜け ON" : "壁抜け OFF"
@@ -100,19 +110,28 @@ module SafariVxCheats
         labels = catalog || ROOT
         bitmap.clear
         bitmap.fill_rect(0, 0, width, height, Color.new(12, 22, 42, 250))
-        bitmap.draw_text(12, 4, width - 24, 28, catalog ? "#{ROOT[category]}  x#{quantity}" : "チートメニュー")
+        levels = catalog && category == LEVELS
+        amount = levels ? "+#{quantity} Lv" : "x#{quantity}"
+        bitmap.draw_text(12, 4, width - 24, 28, catalog ? "#{ROOT[category]}  #{amount}" : "チートメニュー")
         top = (index / rows) * rows
         (labels[top, rows] || []).each_with_index do |entry, row|
           y = 34 + row * 25
           if top + row == index
             bitmap.fill_rect(8, y, width - 16, 24, Color.new(36, 92, 148))
           end
-          label = catalog ? "#{entry.id}  #{entry.name}" : entry
+          label = if levels
+                    "#{entry.name}  Lv.#{entry.level}"
+                  elsif catalog
+                    "#{entry.id}  #{entry.name}"
+                  else
+                    entry
+                  end
           label += (@wall ? "  ON" : "  OFF") if !catalog && top + row == 4
           bitmap.draw_text(15, y, width - 30, 24, label)
         end
         bitmap.draw_text(12, height - 54, width - 24, 24, current_message)
-        bitmap.draw_text(12, height - 30, width - 24, 24, catalog ? "←→ 個数   Z 追加   X 戻る" : "↑↓ 選択   Z 決定   X 閉じる")
+        help = levels ? "←→ 上げるレベル数   Z 決定   X 戻る" : "←→ 個数   Z 追加   X 戻る"
+        bitmap.draw_text(12, height - 30, width - 24, 24, catalog ? help : "↑↓ 選択   Z 決定   X 閉じる")
         redraw = false
       end
     end
