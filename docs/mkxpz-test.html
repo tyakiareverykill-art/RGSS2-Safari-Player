@@ -3,13 +3,33 @@
 body{background:#111827;color:white;font:16px system-ui;margin:12px}button,input{font:inherit;margin:5px;padding:12px}canvas{touch-action:none;display:block;width:100%;max-height:55vh;object-fit:contain;background:black}#pad{display:flex;justify-content:space-between;touch-action:none;user-select:none}#pad button{min-width:54px;min-height:48px;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#pad{-webkit-touch-callout:none;-webkit-user-select:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
 html,body,button,label,canvas,#pad,#pad *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button{-webkit-tap-highlight-color:transparent}#log,#log *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button,button *,#pad,#pad *,canvas{ -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none;touch-action:manipulation}#pad,#pad *,canvas{touch-action:none}#copylog{touch-action:none}
-#pad{align-items:center;gap:8px}
-#directionPad{position:relative;flex:none;width:clamp(116px,38vw,156px);aspect-ratio:1;border-radius:50%;background:#1f2937;border:1px solid #64748b;color:#f1f5f9;touch-action:none}
-#directionPad span{position:absolute;pointer-events:none;font-size:21px;line-height:1}
-.pad-up{top:8px;left:50%;translate:-50% 0}.pad-right{right:8px;top:50%;translate:0 -50%}.pad-down{bottom:8px;left:50%;translate:-50% 0}.pad-left{left:8px;top:50%;translate:0 -50%}
-#padKnob{box-sizing:border-box;width:38%;aspect-ratio:1;top:50%;left:50%;margin:-19% 0 0 -19%;border-radius:50%;background:#e2e8f0;border:2px solid #94a3b8}
-#directionPad[data-active] #padKnob{background:#93c5fd}
-</style></head><body><h2>mkxp-z / CRuby V55</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><button id="exportArK">ArK用セーブZIPを作成</button><a id="downloadArK" hidden download="ArkRPG-Saves-RJ119804.zip">ZIPをダウンロード</a><p id="exportArKStatus" role="status"></p><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioNonblocking" type="checkbox">音声待ちを回避（割り込み対策・試験）</label><label><input id="audioBuffer" type="checkbox">音切れ対策（音声バッファを拡大・試験）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><button id="start">起動</button><p><span id="hud">計測待機</span></p><canvas id="canvas" width="544" height="416"></canvas><div id="pad"><div id="directionPad" role="group" aria-label="移動パッド"><span class="pad-up" aria-hidden="true">↑</span><span class="pad-right" aria-hidden="true">→</span><span class="pad-down" aria-hidden="true">↓</span><span class="pad-left" aria-hidden="true">←</span><span id="padKnob" aria-hidden="true"></span></div><div><button data-key="z">Z</button><button data-key="x">X</button><br><button data-key="Shift">Shift</button><button data-key="Escape">Menu</button></div></div><button id="openCheats" hidden>チート</button><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox" checked>診断ログ表示</label><pre id="log"></pre><script type="module">
+#pad{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#pad button{min-width:44px;margin:0;padding:4px}
+#directionPad{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:clamp(126px,43vw,168px);aspect-ratio:1;flex:none;gap:3px}
+#directionPad button{background:#e2e8f0;color:#111827;border:1px solid #94a3b8;font-size:23px;border-radius:8px;min-width:0;min-height:0}
+#directionPad button:active,#directionPad button[data-held]{background:#93c5fd}
+.pad-up{grid-area:1/2}.pad-left{grid-area:2/1}.pad-center{grid-area:2/2;background:#334155;border-radius:7px}.pad-right{grid-area:2/3}.pad-down{grid-area:3/2}
+#actionPad{display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));gap:5px}
+#extraKeys{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0;touch-action:none}
+#extraKeys button{min-width:44px;min-height:44px;padding:5px 9px;margin:0;touch-action:none}
+</style></head><body><h2>mkxp-z / CRuby V56</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><button id="exportArK">ArK用セーブZIPを作成</button><a id="downloadArK" hidden download="ArkRPG-Saves-RJ119804.zip">ZIPをダウンロード</a><p id="exportArKStatus" role="status"></p><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioNonblocking" type="checkbox">音声待ちを回避（割り込み対策・試験）</label><label><input id="audioBuffer" type="checkbox">音切れ対策（音声バッファを拡大・試験）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><button id="start">起動</button><p><span id="hud">計測待機</span></p><canvas id="canvas" width="544" height="416"></canvas><div id="pad">
+  <div id="directionPad" role="group" aria-label="十字キー">
+    <button class="pad-up" data-key="ArrowUp" aria-label="上">↑</button>
+    <button class="pad-left" data-key="ArrowLeft" aria-label="左">←</button>
+    <span class="pad-center" aria-hidden="true"></span>
+    <button class="pad-right" data-key="ArrowRight" aria-label="右">→</button>
+    <button class="pad-down" data-key="ArrowDown" aria-label="下">↓</button>
+  </div>
+  <div id="actionPad" role="group" aria-label="操作">
+    <button data-key="z">Z</button><button data-key="x">X</button>
+    <button data-key="Shift" aria-label="ダッシュ（Shift）">ダッシュ<br><small>Shift</small></button>
+    <button data-key="Escape">Menu</button>
+  </div>
+</div>
+<div id="extraKeys" role="group" aria-label="ゲームの追加キー">
+  <button data-key="a">A</button><button data-key="s">S</button><button data-key="d">D</button>
+  <button data-key="q">Q</button><button data-key="w">W</button>
+</div><button id="openCheats" hidden>チート</button><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox" checked>診断ログ表示</label><pre id="log"></pre><script type="module">
 const $=id=>document.getElementById(id), logs=[];
 const crashKey='rgss2-v33-launch-stage';
 const historyKey='rgss2-v40-crash-log';
@@ -809,7 +829,8 @@ function flushLegacyWarnings() {
 setInterval(flushLegacyWarnings, 10000);
 let cheatMenuOpen = false;
 let cheatsReady = false;
-const cheatPad = {ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', z:'a', x:'b'};
+const touchPad = {ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', z:'a', x:'b', a:'y', s:'l3', d:'r3', q:'l', w:'r', Shift:'x'};
+const touchKeyBindings = {input_player1_y:'a', input_player1_l3:'s', input_player1_r3:'d', input_player1_l:'q', input_player1_r:'w', input_player1_x:'shift'};
 function runtimeOutput(kind, message) {
   if (String(message).includes('[RGSS TRACE] cheat menu opened')) cheatMenuOpen = true;
   if (String(message).includes('[RGSS TRACE] cheat menu closed')) cheatMenuOpen = false;
@@ -888,7 +909,7 @@ const nonblockingAudio = audioEnabled && $('audioNonblocking').checked;
 log('V53: audio sync=' + !nonblockingAudio);
 log('Audio: output=' + audioEnabled + ' / buffer=' + (extraAudioBuffer ? '128 ms' : 'core default') +
     ' / non-threaded=' + nonThreadedAudio);
-const gl2=$('gl2').checked;if(gl2)HTMLCanvasElement.prototype.getContext=function(type,attrs){if(this===$('canvas')&&(type==='webgl'||type==='experimental-webgl')){const ctx=origGetContext.call(this,'webgl2',attrs);if(ctx)return ctx}return origGetContext.call(this,type,attrs)};const chunkedRom=large&&!diskRomPath;stage(diskRomPath?'Nostalgist.prepare: engine only, ROM stays in OPFS':chunkedRom?'V37: engine allocation only (no ROM transfer)':'Nostalgist.prepare: engine allocation and ROM transfer');instance=await Nostalgist.prepare({element:$('canvas'),core:{name:'mkxp-z',js:new URL('mkxp_z_libretro.js',base).href,wasm:new URL('mkxp_z_libretro.wasm',base).href},rom:(diskRomPath||chunkedRom)?undefined:{fileName:'game.mkxpz',fileContent:rom},emscriptenModule:{...(diskRomPath?{preRun:[module=>{module.ENV.OPFS_MOUNT=opfsMount}]}:{}),print:(m)=>runtimeOutput('STDOUT',m),printErr:(m)=>runtimeOutput('STDERR',m)},retroarchCoreConfig:{'mkxp-z_saveStateSize':'64','mkxp-z_preload-30315f72756e74696d655f74726163652e7262':'enabled','mkxp-z_rgssVersion':'inherit',...((!audioEnabled||nonThreadedAudio)?{'mkxp-z_threadedAudio':'disabled'}:{}),...($('fontfix').checked?{"mkxp-z_preload-30305f666f6e745f66616c6c6261636b2e7262":'enabled'}:{}),...($('fastcore').checked?{'mkxp-z_frameSkip':'enabled','mkxp-z_textureSync':'lazy','mkxp-z_subImageFix':'default'}:{})},retroarchConfig:{savefile_directory:saveDirectory,savefiles_in_content_dir:false,sort_savefiles_enable:false,sort_savefiles_by_content_enable:false,system_directory:'/home/web_user/retroarch/userdata/system',log_verbosity:true,savestate_auto_load:false,savestate_thumbnail_enable:false,rewind_enable:false,...($('native').checked?{video_scale:1,video_fullscreen:false,video_windowed_fullscreen:false}:{}),stdin_cmd_enable:true,video_shader_enable:false,audio_enable:audioEnabled,audio_mute_enable:!audioEnabled,...(nonblockingAudio?{audio_sync:false}:{}),...(extraAudioBuffer?{audio_latency:128}:{}),...(nonThreadedAudio?{audio_threaded_enable:false}: {})},onLog:(...args)=>log('CORE '+args.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '))});stage('Nostalgist.prepare completed; installing runtime files');const fs=instance.getEmscriptenFS();const mod=instance.getEmscripten().Module;log('V43: conservative graphics compatibility; audio core threading independently configured');
+const gl2=$('gl2').checked;if(gl2)HTMLCanvasElement.prototype.getContext=function(type,attrs){if(this===$('canvas')&&(type==='webgl'||type==='experimental-webgl')){const ctx=origGetContext.call(this,'webgl2',attrs);if(ctx)return ctx}return origGetContext.call(this,type,attrs)};const chunkedRom=large&&!diskRomPath;stage(diskRomPath?'Nostalgist.prepare: engine only, ROM stays in OPFS':chunkedRom?'V37: engine allocation only (no ROM transfer)':'Nostalgist.prepare: engine allocation and ROM transfer');instance=await Nostalgist.prepare({element:$('canvas'),core:{name:'mkxp-z',js:new URL('mkxp_z_libretro.js',base).href,wasm:new URL('mkxp_z_libretro.wasm',base).href},rom:(diskRomPath||chunkedRom)?undefined:{fileName:'game.mkxpz',fileContent:rom},emscriptenModule:{...(diskRomPath?{preRun:[module=>{module.ENV.OPFS_MOUNT=opfsMount}]}:{}),print:(m)=>runtimeOutput('STDOUT',m),printErr:(m)=>runtimeOutput('STDERR',m)},retroarchCoreConfig:{'mkxp-z_saveStateSize':'64','mkxp-z_preload-30315f72756e74696d655f74726163652e7262':'enabled','mkxp-z_rgssVersion':'inherit',...((!audioEnabled||nonThreadedAudio)?{'mkxp-z_threadedAudio':'disabled'}:{}),...($('fontfix').checked?{"mkxp-z_preload-30305f666f6e745f66616c6c6261636b2e7262":'enabled'}:{}),...($('fastcore').checked?{'mkxp-z_frameSkip':'enabled','mkxp-z_textureSync':'lazy','mkxp-z_subImageFix':'default'}:{})},retroarchConfig:{...touchKeyBindings,savefile_directory:saveDirectory,savefiles_in_content_dir:false,sort_savefiles_enable:false,sort_savefiles_by_content_enable:false,system_directory:'/home/web_user/retroarch/userdata/system',log_verbosity:true,savestate_auto_load:false,savestate_thumbnail_enable:false,rewind_enable:false,...($('native').checked?{video_scale:1,video_fullscreen:false,video_windowed_fullscreen:false}:{}),stdin_cmd_enable:true,video_shader_enable:false,audio_enable:audioEnabled,audio_mute_enable:!audioEnabled,...(nonblockingAudio?{audio_sync:false}:{}),...(extraAudioBuffer?{audio_latency:128}:{}),...(nonThreadedAudio?{audio_threaded_enable:false}: {})},onLog:(...args)=>log('CORE '+args.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '))});stage('Nostalgist.prepare completed; installing runtime files');const fs=instance.getEmscriptenFS();const mod=instance.getEmscripten().Module;log('V43: conservative graphics compatibility; audio core threading independently configured');
 if(diskRomPath)mod.arguments=[...(mod.arguments||[]),diskRomPath];
 if(chunkedRom){const p='/home/web_user/retroarch/userdata/content/game.mkxpz';stage('V37: engine ready; allocating ROM file');const stream=fs.open(p,'w+');try{fs.ftruncate(stream.fd,rom.size);for(let offset=0;offset<rom.size;offset+=4*1024*1024){const bytes=new Uint8Array(await rom.slice(offset,offset+4*1024*1024).arrayBuffer());fs.write(stream,bytes,0,bytes.length,offset);if(offset%(32*1024*1024)===0){stage('V37: ROM transfer '+Math.round(offset/rom.size*100)+'%');await new Promise(r=>setTimeout(r,0))}}}finally{fs.close(stream)}mod.arguments=[...(mod.arguments||[]),p];rom=null;file=null;stage('V39: chunked ROM transfer complete at '+p);}
 if($('gc').checked){if(mod.ENV){Object.assign(mod.ENV,{RUBY_GC_HEAP_GROWTH_FACTOR:'1.2',RUBY_GC_MALLOC_LIMIT:'16777216',RUBY_GC_OLDMALLOC_LIMIT:'33554432'});log('GC ENV assigned; Ruby uptake unverified')}else log('GC ENV unavailable')}log('FS.init: '+typeof fs.init+' / FS.writeFile: '+typeof fs.writeFile+' / FS.readFile: '+typeof fs.readFile+' / EmscriptenSendCommand: '+typeof mod.EmscriptenSendCommand);if(typeof fs.writeFile!=='function'||typeof fs.readFile!=='function')throw Error('FS read/write API missing');const probe='/rgss-fs-probe.txt';fs.writeFile(probe,new Uint8Array([82,71,83,83]));try{if(String(fs.readFile(probe))!=='82,71,83,83')throw Error('FS probe mismatch');log('FS read/write probe OK')}finally{fs.unlink(probe)}const sys='/home/web_user/retroarch/userdata/system/mkxp-z';function mkdir(p){let q='';for(const n of p.split('/').filter(Boolean)){q+='/'+n;try{fs.mkdir(q)}catch(e){if(!fs.stat(q).mode||!(fs.stat(q).mode&16384))throw e}}}mkdir(sys+'/Fonts');fs.writeFile(sys+'/Fonts/'+font.name,new Uint8Array(await font.arrayBuffer()));log('System font installed: '+font.name);if($('fontfix').checked){const p=sys+'/Scripts/Preload';mkdir(p);const data=new TextEncoder().encode("module MkxpzFontMapper\n  FALLBACK = \"UmePlus Gothic\"\n  WIN = [\"ＭＳ Ｐゴシック\",\"ＭＳ ゴシック\",\"ＭＳ Ｐ明朝\",\"ＭＳ 明朝\",\"MS PGothic\",\"MS Gothic\",\"MS PMincho\",\"MS Mincho\",\"Arial\",\"Courier New\",\"メイリオ\",\"Meiryo\",\"VL Gothic\"].freeze\n  @seen = {}\n  def self.trace(k,v)\n    return if @seen[k] || @seen.size >= 80\n    @seen[k] = true\n    puts v\n  end\n  def self.map(n)\n    a = n.is_a?(Array) ? n : [n]\n    a = a.map { |x| s=x.to_s; WIN.include?(s) || !Font.__original_exist_font?(s) ? FALLBACK : s }\n    (a+[FALLBACK]).uniq\n  end\nend\nif Font.exist?(MkxpzFontMapper::FALLBACK)\n  class Font\n    class << self\n      alias __original_exist_font? exist?\n      alias __original_default_font= default_name=\n      def exist?(n)\n        r=__original_exist_font?(n)\n        MkxpzFontMapper.trace([:check,n.inspect],\"[FONT CHECK] #{n.inspect} => #{r}\")\n        r || MkxpzFontMapper::WIN.include?(n.to_s)\n      end\n      def default_name=(n)\n        a=MkxpzFontMapper.map(n)\n        MkxpzFontMapper.trace([:default,n.inspect],\"[FONT DEFAULT] #{n.inspect} -> #{a.inspect}\")\n        self.__original_default_font = a\n      end\n    end\n    alias __original_font_init initialize\n    alias __original_font_name= name=\n    def initialize(*args)\n      unless args.empty?\n        args[0]=MkxpzFontMapper.map(args[0])\n      end\n      __original_font_init(*args)\n    end\n    def name=(n)\n      a=MkxpzFontMapper.map(n)\n      MkxpzFontMapper.trace([:name,n.inspect],\"[FONT NAME] #{n.inspect} -> #{a.inspect}\")\n      self.__original_font_name = a\n    end\n  end\n  puts \"[FONT PRELOAD] active\"\n  Font.default_name = Font.default_name\nelse\n  puts \"[FONT PRELOAD] fallback unavailable; unchanged\"\nend\n");fs.writeFile(p+'/00_font_fallback.rb',data);log('Font preload installed: '+p+'/00_font_fallback.rb');log('Font preload option: mkxp-z_preload-30305f666f6e745f66616c6c6261636b2e7262=enabled');}try {
@@ -957,7 +978,7 @@ const copyButton=$('copylog');let copyTouch=false;copyButton.addEventListener('t
 function pressControl(key) {
   if (activeKeys.has(key)) return;
   const runner = instance;
-  const gamepadButton = cheatMenuOpen && cheatPad[key];
+  const gamepadButton = touchPad[key];
   const code = key.length === 1 ? 'Key' + key.toUpperCase() : key === 'Shift' ? 'ShiftLeft' : key;
   const keyboard = type => $('canvas').dispatchEvent(new KeyboardEvent(type, {key, code, bubbles:true, cancelable:true}));
   pendingInput = performance.now();
@@ -982,58 +1003,22 @@ for (const button of document.querySelectorAll('[data-key]')) {
     event.preventDefault();
     pointer = event.pointerId;
     button.setPointerCapture(pointer);
+    button.dataset.held = '';
     pressControl(key);
   };
   button.onpointerup = button.onpointercancel = button.onlostpointercapture = event => {
     if (event.pointerId !== pointer) return;
     pointer = null;
+    delete button.dataset.held;
     releaseControl(key);
   };
 }
-const directionPad = $('directionPad');
-const padKnob = $('padKnob');
-let padPointer = null;
-let padDirection = null;
-function movePad(event) {
-  if (event.pointerId !== padPointer) return;
-  const rect = directionPad.getBoundingClientRect();
-  const x = (event.clientX - rect.left - rect.width / 2) / (rect.width / 2);
-  const y = (event.clientY - rect.top - rect.height / 2) / (rect.height / 2);
-  const distance = Math.hypot(x, y);
-  const travel = Math.min(1, 1 / distance) * rect.width * 0.21;
-  padKnob.style.transform = 'translate(' + x * travel + 'px,' + y * travel + 'px)';
-  const horizontal = Math.abs(x) > Math.abs(y);
-  const direction = distance < (padDirection ? 0.16 : 0.23) ? null :
-    horizontal ? (x < 0 ? 'ArrowLeft' : 'ArrowRight') : (y < 0 ? 'ArrowUp' : 'ArrowDown');
-  if (direction === padDirection) return;
-  releaseControl(padDirection);
-  padDirection = direction;
-  if (direction) pressControl(direction);
-}
-function resetPad() {
-  releaseControl(padDirection);
-  padPointer = null;
-  padDirection = null;
-  padKnob.style.transform = '';
-  delete directionPad.dataset.active;
-}
-directionPad.onpointerdown = event => {
-  if (event.button !== 0 || padPointer !== null) return;
-  event.preventDefault();
-  padPointer = event.pointerId;
-  directionPad.setPointerCapture(padPointer);
-  directionPad.dataset.active = '';
-  movePad(event);
-};
-directionPad.onpointermove = movePad;
-directionPad.onpointerup = directionPad.onpointercancel = directionPad.onlostpointercapture = event => {
-  if (event.pointerId === padPointer) resetPad();
-};
-window.addEventListener('blur', () => {
-  resetPad();
+function releaseAllControls() {
   for (const key of activeKeys.keys()) releaseControl(key);
-});
+  for (const button of document.querySelectorAll('[data-held]')) delete button.dataset.held;
+}
+window.addEventListener('blur', releaseAllControls);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) resetPad();
+  if (document.hidden) releaseAllControls();
 });
 </script></body></html>
