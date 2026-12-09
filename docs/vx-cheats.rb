@@ -2,27 +2,12 @@
 module SafariVxCheats
   @wall = false
   @open = false
-  @held = 0
-  @release_shift = false
   ROOT = ["アイテム", "武器", "防具", "所持金 +10000", "壁抜け"].freeze
 
   def self.tick
     return if @open
-    unless defined?(Scene_Map) && $scene.is_a?(Scene_Map) && $game_party && $game_player
-      @held = 0
-      return
-    end
-    unless Input.press?(Input::A)
-      @release_shift = false
-      @held = 0
-      return
-    end
-    return if @release_shift
-    @held += 1
-    return if @held < 30
-    @held = 0
-    @release_shift = true
-    menu
+    return unless defined?(Scene_Map) && $scene.is_a?(Scene_Map) && $game_party && $game_player
+    menu if Input.trigger?(Input::SHIFT)
   rescue StandardError => error
     SafariTrace.mark("cheat menu error #{error.class}: #{error.message}")
   end
