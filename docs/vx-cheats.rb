@@ -1,9 +1,12 @@
 # Optional RGSS2 menu. Appended to the existing preload only when enabled.
 module SafariVxCheats
   @wall = false
+  @no_encounters = false
+  @encounter_player_classes = {}
   @open = false
-  ROOT = ["アイテム", "武器", "防具", "所持金 +10000", "壁抜け", "パーティのレベルアップ"].freeze
+  ROOT = ["アイテム", "武器", "防具", "所持金 +10000", "壁抜け", "パーティのレベルアップ", "ランダムエンカウントなし"].freeze
   LEVELS = 5
+  ENCOUNTERS = 6
 
   def self.tick
     return if @open
@@ -33,6 +36,28 @@ module SafariVxCheats
 
   def self.wall?
     @wall
+  end
+
+  def self.toggle_encounters
+    player_class = $game_player.class
+    unless @encounter_player_classes[player_class]
+      method = :make_encounter_troop_id
+      return "このゲームのランダムエンカウントには未対応です" unless player_class.method_defined?(method)
+
+      original = player_class.instance_method(method)
+      player_class.define_method(method) do |*args, &block|
+        next 0 if equal?($game_player) && SafariVxCheats.no_encounters?
+
+        original.bind(self).call(*args, &block)
+      end
+      @encounter_player_classes[player_class] = true
+    end
+    @no_encounters = !@no_encounters
+    "ランダムエンカウントなし #{@no_encounters ? 'ON' : 'OFF'}"
+  end
+
+  def self.no_encounters?
+    @no_encounters
   end
 
   def self.menu
@@ -99,6 +124,8 @@ module SafariVxCheats
             catalog = $game_party.members.compact
             index, quantity = 0, 1
             current_message = catalog.empty? ? "対象のメンバーがいません" : ""
+          elsif index == ENCOUNTERS
+            current_message = toggle_encounters
           else
             toggle_wall
             current_message = @wall ? "壁抜け ON" : "壁抜け OFF"
@@ -127,6 +154,7 @@ module SafariVxCheats
                     entry
                   end
           label += (@wall ? "  ON" : "  OFF") if !catalog && top + row == 4
+          label += (@no_encounters ? "  ON" : "  OFF") if !catalog && top + row == ENCOUNTERS
           bitmap.draw_text(15, y, width - 30, 24, label)
         end
         bitmap.draw_text(12, height - 54, width - 24, 24, current_message)

@@ -48,6 +48,7 @@ module SafariTrace
   def self.after_frame
     @frames += 1
     current = now
+    sample_battle_hud(current) unless defined?(RGSS_VERSION)
     return if @last_frame_sample && current - @last_frame_sample < 2.0
 
     map = defined?($game_map) && $game_map
@@ -58,6 +59,31 @@ module SafariTrace
     mark("Graphics.update count=#{@frames} fps=#{rate} map=#{map_id || '-'} scene=#{scene ? scene.class : '-'} #{assets}")
     @frames = 0
     @last_frame_sample = current
+  end
+
+  def self.sample_battle_hud(current)
+    return if @next_battle_sample && current < @next_battle_sample
+
+    @next_battle_sample = current + 0.3
+    rows = []
+    if defined?(Scene_Battle) && $scene.is_a?(Scene_Battle) && $game_party
+      rows = $game_party.members.first(12).filter_map do |actor|
+        next unless actor && [:hp, :maxhp, :mp, :maxmp].all? { |stat| actor.respond_to?(stat) }
+
+        name = actor.name.to_s.encode("UTF-8", invalid: :replace, undef: :replace)[0, 40].unpack1("H*")
+        [name, actor.hp.to_i, actor.maxhp.to_i, actor.mp.to_i, actor.maxmp.to_i].join(",")
+      end
+    end
+    payload = rows.empty? ? "-" : rows.join(";")
+    return if payload == (@battle_hud || "-")
+
+    puts "[RGSS BATTLE HUD] #{payload}"
+    STDOUT.flush
+    @battle_hud = payload
+  rescue StandardError => error
+    mark("battle HUD unavailable (#{error.class})") unless @battle_hud_error
+    @battle_hud_error = true
+    @next_battle_sample = current + 2.0
   end
 
   def self.wrap_asset(owner, method, label)
