@@ -4,9 +4,11 @@ module SafariVxCheats
   @no_encounters = false
   @encounter_player_classes = {}
   @open = false
-  ROOT = ["アイテム", "武器", "防具", "所持金 +10000", "壁抜け", "パーティのレベルアップ", "ランダムエンカウントなし"].freeze
+  ROOT = ["アイテム", "武器", "防具", "所持金 +10000", "壁抜け", "パーティのレベルアップ",
+          "ランダムエンカウントなし", "パーティメンバーのHPを1にする"].freeze
   LEVELS = 5
   ENCOUNTERS = 6
+  HP_TO_ONE = 7
 
   def self.tick
     return if @open
@@ -93,7 +95,7 @@ module SafariVxCheats
           length = catalog ? catalog.length : ROOT.length
           index = (index + (Input.repeat?(Input::UP) ? -1 : 1)) % length unless length.zero?
           redraw = true
-        elsif catalog && (Input.repeat?(Input::LEFT) || Input.repeat?(Input::RIGHT))
+        elsif catalog && category != HP_TO_ONE && (Input.repeat?(Input::LEFT) || Input.repeat?(Input::RIGHT))
           quantity = [[quantity + (Input.repeat?(Input::LEFT) ? -1 : 1), 1].max, 99].min
           redraw = true
         elsif Input.trigger?(Input::C)
@@ -103,6 +105,16 @@ module SafariVxCheats
               before = item.level
               item.change_level(before + quantity, false)
               current_message = "#{item.name} Lv.#{before} → Lv.#{item.level}"
+            elsif item && category == HP_TO_ONE
+              before = item.hp
+              if before.zero?
+                current_message = "#{item.name} のHPは0です。変更しません"
+              elsif before == 1
+                current_message = "#{item.name} のHPはすでに1です"
+              else
+                item.hp = 1
+                current_message = "#{item.name} HP #{before} → #{item.hp}"
+              end
             elsif item
               before = $game_party.item_number(item)
               $game_party.gain_item(item, quantity)
@@ -119,7 +131,7 @@ module SafariVxCheats
             before = $game_party.gold
             $game_party.gain_gold(10_000)
             current_message = "所持金 +#{$game_party.gold - before}"
-          elsif index == LEVELS
+          elsif index == LEVELS || index == HP_TO_ONE
             category = index
             catalog = $game_party.members.compact
             index, quantity = 0, 1
@@ -138,8 +150,10 @@ module SafariVxCheats
         bitmap.clear
         bitmap.fill_rect(0, 0, width, height, Color.new(12, 22, 42, 250))
         levels = catalog && category == LEVELS
-        amount = levels ? "+#{quantity} Lv" : "x#{quantity}"
-        bitmap.draw_text(12, 4, width - 24, 28, catalog ? "#{ROOT[category]}  #{amount}" : "チートメニュー")
+        hp_to_one = catalog && category == HP_TO_ONE
+        title = catalog ? ROOT[category] : "チートメニュー"
+        title += levels ? "  +#{quantity} Lv" : "  x#{quantity}" if catalog && !hp_to_one
+        bitmap.draw_text(12, 4, width - 24, 28, title)
         top = (index / rows) * rows
         (labels[top, rows] || []).each_with_index do |entry, row|
           y = 34 + row * 25
@@ -148,6 +162,8 @@ module SafariVxCheats
           end
           label = if levels
                     "#{entry.name}  Lv.#{entry.level}"
+                  elsif hp_to_one
+                    "#{entry.name}  HP #{entry.hp}"
                   elsif catalog
                     "#{entry.id}  #{entry.name}"
                   else
@@ -158,8 +174,16 @@ module SafariVxCheats
           bitmap.draw_text(15, y, width - 30, 24, label)
         end
         bitmap.draw_text(12, height - 54, width - 24, 24, current_message)
-        help = levels ? "←→ 上げるレベル数   Z 決定   X 戻る" : "←→ 個数   Z 追加   X 戻る"
-        bitmap.draw_text(12, height - 30, width - 24, 24, catalog ? help : "↑↓ 選択   Z 決定   X 閉じる")
+        help = if hp_to_one
+                 "↑↓ 対象を選択   Z HPを1にする   X 戻る"
+               elsif levels
+                 "←→ 上げるレベル数   Z 決定   X 戻る"
+               elsif catalog
+                 "←→ 個数   Z 追加   X 戻る"
+               else
+                 "↑↓ 選択   Z 決定   X 閉じる"
+               end
+        bitmap.draw_text(12, height - 30, width - 24, 24, help)
         redraw = false
       end
     end
