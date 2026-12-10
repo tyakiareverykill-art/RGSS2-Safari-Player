@@ -19,7 +19,55 @@ button,button *,#pad,#pad *,canvas{ -webkit-user-select:none!important;user-sele
 .battle-stat{display:block;font-size:15px;white-space:nowrap}
 .battle-hp{color:#fed7aa}.battle-sp{color:#bae6fd}
 #audioStatus{margin:4px 5px;color:#e2e8f0}
-</style></head><body><h2>mkxp-z / CRuby V60</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><button id="exportArK">ArK用セーブZIPを作成</button><a id="downloadArK" hidden download="ArkRPG-Saves-RJ119804.zip">ZIPをダウンロード</a><p id="exportArKStatus" role="status"></p><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioNonblocking" type="checkbox">音声待ちを回避（割り込み対策・試験）</label><label><input id="audioBuffer" type="checkbox">音切れ対策（音声バッファを拡大・試験）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><p><label><input id="showBattleHud" type="checkbox" checked>戦闘中のHP・SPを別表示</label></p><button id="start">起動</button><p><span id="hud">計測待機</span></p><canvas id="canvas" width="544" height="416"></canvas><div id="battleHud" role="group" aria-label="戦闘中のパーティのHPとSP" hidden></div><div id="pad">
+#playView[hidden],#playView [hidden]{display:none}
+body.play-active{margin:0;overflow:hidden;overscroll-behavior:none}
+#playView{position:fixed;inset:0;box-sizing:border-box;display:grid;gap:6px;
+  grid-template-columns:clamp(116px,19vw,175px) minmax(0,1fr) clamp(120px,20vw,182px);
+  grid-template-rows:44px minmax(0,1fr);grid-template-areas:"toolbar toolbar toolbar" "dpad game actions";
+  padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+    max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  overflow:hidden;background:#111827}
+#playToolbar{grid-area:toolbar;display:flex;justify-content:flex-end}
+#playView button{margin:0;min-height:44px;padding:4px 8px;border:1px solid #94a3b8;border-radius:8px;background:#e2e8f0;color:#111827}
+#playView button:active,#playView button[data-held]{background:#93c5fd}
+#playView button:disabled{opacity:.55}
+#playView #pad{grid-area:dpad;justify-content:center}
+#playView #directionPad{width:100%}
+#playView #directionPad button{padding:0;min-width:0;min-height:0}
+#gameDisplay{grid-area:game;min-height:0;display:flex;flex-direction:column;align-items:stretch}
+#gameDisplay canvas{flex:1;width:100%!important;height:0!important;min-height:0;max-height:none!important}
+#playActions{grid-area:actions;align-self:center;min-width:0}
+#playView #extraKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0}
+#playView #extraKeys button{min-width:0;padding:2px;font-size:14px}
+#playTools{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+#playTools button{font-size:13px}
+#audioStatus{flex:1 0 100%;font-size:12px;margin:0}
+#audioStatus:empty{display:none}
+#playLoading{position:absolute;z-index:1;align-self:center;justify-self:center;max-width:75%;padding:12px 16px;
+  border-radius:8px;background:#1e293b;color:white;overflow-wrap:anywhere;pointer-events:none}
+#returnDialog{box-sizing:border-box;max-width:min(90vw,420px);border:1px solid #64748b;border-radius:12px;background:#1e293b;color:white}
+#returnDialog h2{margin:0;font-size:19px}
+#returnDialog::backdrop{background:#020617bb}
+#returnDialog form{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+@media (orientation:portrait){
+  #playView{inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);
+    grid-template-columns:clamp(116px,19dvh,175px) minmax(0,1fr) clamp(120px,20dvh,182px);
+    padding:max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-top))
+      max(5px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom))}
+  #returnDialog{transform:rotate(90deg);max-width:min(88dvh,420px)}
+}
+@media (max-height:390px) and (orientation:landscape), (max-width:390px) and (orientation:portrait){
+  #playView{grid-template-rows:40px minmax(0,1fr)}
+  #playView button{min-height:40px}
+  #playView #directionPad button{min-height:0}
+  #battleHud .battle-actor{padding:2px 4px}
+  #battleHud .battle-stat{font-size:12px}
+}
+</style></head><body><main id="setup"><h2>mkxp-z / CRuby V61</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><button id="exportArK">ArK用セーブZIPを作成</button><a id="downloadArK" hidden download="ArkRPG-Saves-RJ119804.zip">ZIPをダウンロード</a><p id="exportArKStatus" role="status"></p><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioNonblocking" type="checkbox">音声割り込み時の停止を抑える（試験）</label><label><input id="audioBuffer" type="checkbox" checked>音切れ対策（バッファを拡大）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><p><label><input id="showBattleHud" type="checkbox" checked>戦闘中のHP・SPを別表示</label></p><button id="start">開始</button><p><span id="hud">計測待機</span></p><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox">診断ログ表示</label><pre id="log"></pre></main>
+<section id="playView" aria-label="ゲーム画面" hidden>
+  <div id="playToolbar"><button id="returnToSetup" type="button">起動画面に戻る</button></div>
+  <div id="playLoading" role="status" hidden></div>
+  <div id="gameDisplay"><canvas id="canvas" width="544" height="416"></canvas><div id="battleHud" role="group" aria-label="戦闘中のパーティのHPとSP" hidden></div></div><div id="pad">
   <div id="directionPad" role="group" aria-label="十字キー">
     <button class="pad-up" data-key="ArrowUp" aria-label="上">↑</button>
     <button class="pad-left" data-key="ArrowLeft" aria-label="左">←</button>
@@ -27,17 +75,104 @@ button,button *,#pad,#pad *,canvas{ -webkit-user-select:none!important;user-sele
     <button class="pad-right" data-key="ArrowRight" aria-label="右">→</button>
     <button class="pad-down" data-key="ArrowDown" aria-label="下">↓</button>
   </div>
-  <div id="actionPad" role="group" aria-label="操作">
+</div><div id="playActions"><div id="actionPad" role="group" aria-label="操作">
     <button data-key="z">Z</button><button data-key="x">X</button>
     <button data-key="Shift" aria-label="ダッシュ（Shift）">ダッシュ<br><small>Shift</small></button>
     <button data-key="Escape">Menu</button>
   </div>
-</div>
 <div id="extraKeys" role="group" aria-label="ゲームの追加キー">
   <button data-key="a" aria-label="A（外伝の戦闘中は装備）">A 装備</button><button data-key="s">S</button><button data-key="d">D</button>
   <button data-key="q">Q</button><button data-key="w">W</button>
-</div><button id="openCheats" hidden>チート</button><button id="resumeAudio" hidden>音声を再開</button><span id="audioStatus" role="status"></span><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox" checked>診断ログ表示</label><pre id="log"></pre><script type="module">
+</div><div id="playTools"><button id="openCheats" hidden>チート</button><button id="resumeAudio" hidden>音声を再開</button><span id="audioStatus" role="status"></span>
+  </div></div>
+  <dialog id="returnDialog" aria-labelledby="returnTitle">
+    <h2 id="returnTitle">起動画面に戻りますか？</h2>
+    <p>ゲームを終了します。ゲーム内でセーブしていない進行は失われます。</p>
+    <p id="returnError" role="alert" hidden></p>
+    <form method="dialog">
+      <button value="cancel" autofocus>プレイを続ける</button>
+      <button type="button" id="confirmReturn">終了して戻る</button>
+    </form>
+  </dialog>
+</section>
+<script type="module">
 const $=id=>document.getElementById(id), logs=[];
+const setupUrl = new URL(location.href);
+setupUrl.hash = '';
+if (location.hash === '#play') history.replaceState(null, '', setupUrl);
+const playView = $('playView');
+const returnDialog = $('returnDialog');
+const retainedSettings = ['memoryRom', 'silent', 'audioNonblocking', 'audioBuffer', 'syncaudio',
+  'gl2', 'gc', 'fastcore', 'native', 'fontfix', 'vxCheats', 'showBattleHud', 'debug'];
+try {
+  const saved = JSON.parse(sessionStorage.getItem('rgss-player-settings') || '{}');
+  for (const id of retainedSettings) {
+    if (typeof saved[id] === 'boolean') $(id).checked = saved[id];
+  }
+} catch (_) {}
+
+function rememberSettings() {
+  try {
+    sessionStorage.setItem('rgss-player-settings', JSON.stringify(
+      Object.fromEntries(retainedSettings.map(id => [id, $(id).checked]))));
+  } catch (_) {}
+}
+for (const id of retainedSettings) $(id).addEventListener('change', rememberSettings);
+
+let returning = false;
+function showPlayView() {
+  rememberSettings();
+  history.pushState(null, '', '#play');
+  $('setup').hidden = true;
+  playView.hidden = false;
+  $('playLoading').textContent = 'ゲームを準備中…';
+  $('playLoading').hidden = false;
+  document.body.classList.add('play-active');
+  $('returnToSetup').focus({preventScroll:true});
+}
+function showSetupAfterError() {
+  if (returning) return;
+  if (returnDialog.open) returnDialog.close();
+  playView.hidden = true;
+  $('setup').hidden = false;
+  document.body.classList.remove('play-active');
+  history.replaceState(null, '', setupUrl);
+  $('launchStatus').scrollIntoView({block:'nearest'});
+}
+function askToReturn() {
+  if (playView.hidden || returning || returnDialog.open) return;
+  releaseAllControls();
+  $('returnError').hidden = true;
+  returnDialog.showModal();
+}
+$('returnToSetup').onclick = askToReturn;
+window.addEventListener('popstate', () => {
+  if (playView.hidden || returning) return;
+  history.pushState(null, '', '#play');
+  askToReturn();
+});
+$('confirmReturn').onclick = async () => {
+  if (returning) return;
+  returning = true;
+  const confirm = $('confirmReturn');
+  confirm.disabled = true;
+  returnDialog.querySelector('[value=cancel]').disabled = true;
+  try {
+    await saveMonitor?.flush(true);
+    persistLogs();
+    // Reload the setup page so the WASM heap and workers are released.
+    history.replaceState(null, '', setupUrl);
+    location.reload();
+  } catch (error) {
+    log('Return save error: ' + error.message);
+    $('returnError').textContent = '端末にセーブを保存できませんでした。再度お試しください。';
+    $('returnError').hidden = false;
+    returning = false;
+    confirm.disabled = false;
+    returnDialog.querySelector('[value=cancel]').disabled = false;
+  }
+};
+returnDialog.addEventListener('cancel', event => { if (returning) event.preventDefault(); });
 const crashKey='rgss2-v33-launch-stage';
 const historyKey='rgss2-v40-crash-log';
 const previousLog = [];
@@ -67,7 +202,7 @@ function log(message) {
   logs.push(String(message).slice(0, 8192));
   if (logs.length > 1000) logs.shift();
   dirty = true;
-  if (recordThisLaunch && saveTimer === undefined) saveTimer = setTimeout(persistLogs, 1000);
+  if (recordThisLaunch && saveTimer === undefined) saveTimer = setTimeout(persistLogs, 5000);
 }
 function stage(message) {
   const entry = new Date().toISOString() + ' ' + message;
@@ -79,13 +214,14 @@ function stage(message) {
 }
 const combinedLogs = () => previousLog.concat(logs);
 setInterval(() => {
-  if (dirty && $('debug').checked) {
+  if (dirty && playView.hidden && $('debug').checked) {
     $('log').textContent = combinedLogs().slice(-100).join('\n');
     $('log').scrollTop = $('log').scrollHeight;
     dirty = false;
   }
 }, 500);
 $('debug').onchange = () => { $('log').hidden = !$('debug').checked; dirty = true; };
+$('log').hidden = !$('debug').checked;
 const navigation = performance.getEntriesByType('navigation')[0];
 if (navigation) log('V47: navigation ' + navigation.type);
 window.addEventListener('pagehide', event => {
@@ -727,8 +863,9 @@ function monitorGameSaves(fs, dir, syncDrive) {
   const button = $('flushSave');
   const status = $('saveStatus');
   const seen = new Map();
+  const snapshots = new Map();
   const queued = new Map();
-  let scan, syncing = false, retryAt = 0;
+  let scan, syncing = false, retryAt = 0, lastFullScan = 0;
 
   function uploadSaves() {
     if (syncing || !queued.size || Date.now() < retryAt) return;
@@ -749,7 +886,8 @@ function monitorGameSaves(fs, dir, syncDrive) {
     })();
   }
 
-  async function scanSaves() {
+  async function scanSaves(force) {
+    const full = force || Date.now() - lastFullScan >= 20000;
     const store = await dir.getDirectoryHandle('saves', {create:true});
     let count = 0, updated = 0;
     async function walk(path, depth) {
@@ -767,13 +905,20 @@ function monitorGameSaves(fs, dir, syncDrive) {
           continue;
         }
         if (kind !== 0x8000 || !isCloudSavePath(file) || info.size === 0) continue;
+        count++;
+        const modified = info.mtime?.getTime?.();
+        const snapshot = Number.isFinite(modified) ? modified + ':' + info.size : null;
+        if (!full && snapshot && snapshots.get(file) === snapshot) continue;
         const bytes = fs.readFile(file);
         if (!bytes.byteLength) continue;
-        count++;
         const hash = await sha256(bytes);
-        if (seen.get(file) === hash) continue;
+        if (seen.get(file) === hash) {
+          snapshots.set(file, snapshot);
+          continue;
+        }
         await putLocal(store, encodeURIComponent(file), bytes);
         seen.set(file, hash);
+        snapshots.set(file, snapshot);
         if (syncDrive) queued.set(file, {bytes, hash});
         updated++;
         log('Saved locally: ' + file);
@@ -781,13 +926,15 @@ function monitorGameSaves(fs, dir, syncDrive) {
     }
 
     for (const path of saveRoots) await walk(path, 0);
+    if (full) lastFullScan = Date.now();
     if (updated) status.textContent = '端末に保存済み ' + new Date().toLocaleTimeString();
     return count;
   }
 
-  function flush() {
+  function flush(force = false) {
+    if (force && scan) return scan.then(() => flush(true));
     if (!scan) {
-      scan = scanSaves().finally(() => {
+      scan = scanSaves(force).finally(() => {
         scan = undefined;
         uploadSaves();
       });
@@ -805,7 +952,7 @@ function monitorGameSaves(fs, dir, syncDrive) {
     button.disabled = true;
     button.textContent = '保存中…';
     try {
-      const count = await flush();
+      const count = await flush(true);
       status.textContent = count
         ? '端末に保存済み：' + count + '件'
         : 'ゲーム内セーブが見つかりません。ゲームのセーブ画面で保存してください。';
@@ -817,11 +964,11 @@ function monitorGameSaves(fs, dir, syncDrive) {
       button.textContent = 'セーブを端末に保存';
     }
   };
-  const autoSave = () => { void flush().catch(onError); };
-  setInterval(autoSave, 750);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) autoSave(); });
-  window.addEventListener('pagehide', autoSave);
-  autoSave();
+  setInterval(() => { if (!document.hidden && !returning) void flush().catch(onError); }, 1500);
+  const saveBeforeLeaving = () => { if (!returning) void flush(true).catch(onError); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveBeforeLeaving(); });
+  window.addEventListener('pagehide', saveBeforeLeaving);
+  void flush().catch(onError);
 }
 
 let lastEngineHeartbeat = 0;
@@ -1006,13 +1153,13 @@ setInterval(() => {
   reportedEngineStall = true;
   log('V45: browser responsive; no RGSS Graphics.update heartbeat for ' + seconds.toFixed(1) + 's');
 }, 2000);
-let instance, Nostalgist;let frames=0,drops=0,lastFrame=0,lastHud=0,pendingInput=0,inputDelay=0,measure=false;function tick(t){if(measure){if(lastFrame&&t-lastFrame>25)drops+=Math.max(0,Math.round((t-lastFrame)/16.67)-1);lastFrame=t;frames++;if(pendingInput){inputDelay=t-pendingInput;pendingInput=0}if(!lastHud)lastHud=t;if(t-lastHud>=1000){const m=instance?.getEmscripten()?.Module;const bytes=m?.HEAPU8?.buffer?.byteLength??m?.wasmMemory?.buffer?.byteLength;$('hud').textContent='UI rAF '+(frames*1000/(t-lastHud)).toFixed(1)+' FPS | 推定欠落 '+drops+' | WASM '+(bytes?Math.round(bytes/1048576)+' MiB':'不明')+' | 入力→rAF '+inputDelay.toFixed(1)+' ms | '+$('canvas').width+'×'+$('canvas').height;frames=drops=0;lastHud=t}}requestAnimationFrame(tick)}requestAnimationFrame(tick);const origGetContext=HTMLCanvasElement.prototype.getContext;
+let instance, Nostalgist;let frames=0,drops=0,lastFrame=0,lastHud=0,pendingInput=0,inputDelay=0,measure=false;function tick(t){if(measure){if(lastFrame&&t-lastFrame>25)drops+=Math.max(0,Math.round((t-lastFrame)/16.67)-1);lastFrame=t;frames++;if(pendingInput){inputDelay=t-pendingInput;pendingInput=0}if(!lastHud)lastHud=t;if(t-lastHud>=1000){const m=instance?.getEmscripten()?.Module;const bytes=m?.HEAPU8?.buffer?.byteLength??m?.wasmMemory?.buffer?.byteLength;$('hud').textContent='UI rAF '+(frames*1000/(t-lastHud)).toFixed(1)+' FPS | 推定欠落 '+drops+' | WASM '+(bytes?Math.round(bytes/1048576)+' MiB':'不明')+' | 入力→rAF '+inputDelay.toFixed(1)+' ms | '+$('canvas').width+'×'+$('canvas').height;frames=drops=0;lastHud=t}}if(measure)requestAnimationFrame(tick)}const origGetContext=HTMLCanvasElement.prototype.getContext;
 const NativeURL=window.URL;
 window.URL=new Proxy(NativeURL,{construct(target,args,newTarget){try{return Reflect.construct(target,args,newTarget)}catch(e){const name=String(args[0]),base=String(args[1]||'');if(base.startsWith('blob:'+location.origin+'/')&&(name==='.'||/^mkxp[-_]z_libretro\.(js|wasm)$/.test(name))){const resolved=new NativeURL(name==='.'?'./cores/':'./cores/'+name.replace('mkxp-z','mkxp_z'),location.href);log('Worker URL repaired: '+resolved.href);return resolved}log('URL failure: '+JSON.stringify(args.map(String))+' / '+String(e));throw e}}});
 const NativeWorker=window.Worker;
 window.Worker=new Proxy(NativeWorker,{construct(target,args,newTarget){log('Worker URL: '+String(args[0]));const w=Reflect.construct(target,args,newTarget);w.addEventListener('error',e=>log('Worker error: '+e.message));return w}});
 (async()=>{for(const url of ['https://cdn.jsdelivr.net/npm/nostalgist@0.20.2/+esm','https://esm.sh/nostalgist@0.20.2?target=es2022']){try{log('Loading '+url);const m=await import(url);Nostalgist=m.Nostalgist;if(!Nostalgist)throw Error('Missing Nostalgist export');log('Nostalgist loaded');return}catch(e){log('Import failed: '+e)}}log('All library imports failed')})();
-async function launchGame(importOnly=false){if(importingArk)return;let file=$('file').files[0];if(!file&&savedGame){try{const d=await (await gameStore()).getDirectoryHandle(savedGame);file=await (await originalGameHandle(d)).getFile()}catch(e){log(e);return}}if(!file||(!importOnly&&!Nostalgist)){log('ファイルまたはライブラリ未準備');return}if(!importOnly&&!crossOriginIsolated){void prepareIsolation();return}$('start').disabled=true;$('importGame').disabled=true;try{const base=new URL('./cores/',location.href);log('V32: checking RTP before engine allocation');const launchRtp=importOnly?null:await chooseLaunchRtp($('rtp').files[0]);const savedRtp=launchRtp?.root;const large=diagnoseDiskLaunch||file.size>=largeGameBytes;stage('ZIP open '+file.size+' bytes');let gameDir=null;stage(savedGame?'Opening saved game directory':large?'Large ZIP: streaming SHA-256 and local storage':'Initial save: SHA-256 and OPFS');try{gameDir=savedGame?await (await gameStore()).getDirectoryHandle(savedGame):await persistGame(file,large)}catch(e){gameDir=null;log('V36: OPFS unavailable; temporary memory launch (large ZIP may exceed Safari memory): '+e.message);log('Game persistence unavailable; temporary play: '+e);$('saveStatus').textContent='端末保存不可：一時起動'}if(!importOnly&&gameDir&&!$('font').files[0]){try{const prepared=await (await gameDir.getFileHandle('prepared-v42.mkxpz')).getFile();const meta=JSON.parse(await (await (await gameDir.getFileHandle('prepared-v42.json')).getFile()).text());if(prepared.size===meta.size){file=prepared;log('V42: using pre-imported archive')}}catch(e){log('V42: prepared archive unavailable: '+e.name)}}stage('Game persistence finished; reading central directory');const tailStart=Math.max(0,file.size-65557),tailBytes=new Uint8Array(await file.slice(tailStart).arrayBuffer()),td=new DataView(tailBytes.buffer);let end=-1;for(let i=tailBytes.length-22;i>=0;i--){if(td.getUint32(i,true)===0x06054b50&&i+22+td.getUint16(i+20,true)===tailBytes.length){end=i;break}}if(end<0)throw Error('ZIP central directory not found');const cdStart=td.getUint32(end+16,true),cdSize=td.getUint32(end+12,true),count=td.getUint16(end+10,true);if(td.getUint16(end+4,true)||td.getUint16(end+6,true)||count===65535||cdStart+cdSize>tailStart+end||cdSize>67108864)throw Error('Unsupported ZIP directory');const directory=new Uint8Array(await file.slice(cdStart,cdStart+cdSize).arrayBuffer()),dv=new DataView(directory.buffer),entries=[];let pos=0;for(let i=0;i<count;i++){if(pos+46>directory.length||dv.getUint32(pos,true)!==0x02014b50)throw Error('Invalid ZIP directory');const n=dv.getUint16(pos+28,true),x=dv.getUint16(pos+30,true),c=dv.getUint16(pos+32,true);if(pos+46+n+x+c>directory.length)throw Error('Truncated ZIP directory');const raw=directory.slice(pos+46,pos+46+n),flags=dv.getUint16(pos+8,true);let name;try{name=new TextDecoder('utf-8',{fatal:true}).decode(raw)}catch(e){if(flags&2048)throw e;name=new TextDecoder('shift_jis',{fatal:true}).decode(raw)}if(flags&1)throw Error('Encrypted ZIP entry');
+async function launchGame(importOnly=false){if(importingArk)return;let file=$('file').files[0];if(!file&&savedGame){try{const d=await (await gameStore()).getDirectoryHandle(savedGame);file=await (await originalGameHandle(d)).getFile()}catch(e){log(e);return}}if(!file||(!importOnly&&!Nostalgist)){$('launchStatus').textContent='ゲームZIPを選び、起動環境の準備が完了してから開始してください。';return}if(!importOnly&&!crossOriginIsolated){void prepareIsolation();return}$('start').disabled=true;$('importGame').disabled=true;if(!importOnly)showPlayView();try{const base=new URL('./cores/',location.href);log('V32: checking RTP before engine allocation');const launchRtp=importOnly?null:await chooseLaunchRtp($('rtp').files[0]);const savedRtp=launchRtp?.root;const large=diagnoseDiskLaunch||file.size>=largeGameBytes;stage('ZIP open '+file.size+' bytes');let gameDir=null;stage(savedGame?'Opening saved game directory':large?'Large ZIP: streaming SHA-256 and local storage':'Initial save: SHA-256 and OPFS');try{gameDir=savedGame?await (await gameStore()).getDirectoryHandle(savedGame):await persistGame(file,large)}catch(e){gameDir=null;log('V36: OPFS unavailable; temporary memory launch (large ZIP may exceed Safari memory): '+e.message);log('Game persistence unavailable; temporary play: '+e);$('saveStatus').textContent='端末保存不可：一時起動'}if(!importOnly&&gameDir&&!$('font').files[0]){try{const prepared=await (await gameDir.getFileHandle('prepared-v42.mkxpz')).getFile();const meta=JSON.parse(await (await (await gameDir.getFileHandle('prepared-v42.json')).getFile()).text());if(prepared.size===meta.size){file=prepared;log('V42: using pre-imported archive')}}catch(e){log('V42: prepared archive unavailable: '+e.name)}}stage('Game persistence finished; reading central directory');const tailStart=Math.max(0,file.size-65557),tailBytes=new Uint8Array(await file.slice(tailStart).arrayBuffer()),td=new DataView(tailBytes.buffer);let end=-1;for(let i=tailBytes.length-22;i>=0;i--){if(td.getUint32(i,true)===0x06054b50&&i+22+td.getUint16(i+20,true)===tailBytes.length){end=i;break}}if(end<0)throw Error('ZIP central directory not found');const cdStart=td.getUint32(end+16,true),cdSize=td.getUint32(end+12,true),count=td.getUint16(end+10,true);if(td.getUint16(end+4,true)||td.getUint16(end+6,true)||count===65535||cdStart+cdSize>tailStart+end||cdSize>67108864)throw Error('Unsupported ZIP directory');const directory=new Uint8Array(await file.slice(cdStart,cdStart+cdSize).arrayBuffer()),dv=new DataView(directory.buffer),entries=[];let pos=0;for(let i=0;i<count;i++){if(pos+46>directory.length||dv.getUint32(pos,true)!==0x02014b50)throw Error('Invalid ZIP directory');const n=dv.getUint16(pos+28,true),x=dv.getUint16(pos+30,true),c=dv.getUint16(pos+32,true);if(pos+46+n+x+c>directory.length)throw Error('Truncated ZIP directory');const raw=directory.slice(pos+46,pos+46+n),flags=dv.getUint16(pos+8,true);let name;try{name=new TextDecoder('utf-8',{fatal:true}).decode(raw)}catch(e){if(flags&2048)throw e;name=new TextDecoder('shift_jis',{fatal:true}).decode(raw)}if(flags&1)throw Error('Encrypted ZIP entry');
 entries.push({name,flags,pos,offset:dv.getUint32(pos+42,true)});pos+=46+n+x+c}log('V32: central directory read without full ZIP buffer');log('ZIP entries: '+count);for(const e of entries.slice(0,35))log('ZIP '+e.name);const ini=entries.filter(e=>/(^|\/)Game\.ini$/i.test(e.name));if(ini.length!==1)throw Error('Expected one Game.ini, found '+ini.length);const prefix=ini[0].name.slice(0,-8);log('Game root: '+(prefix||'/'));let rom=file;let font=$('font').files[0];if(!font){const response=await fetch('./assets/fonts/umeplus-gothic.ttf');if(!response.ok)throw Error('標準フォント取得失敗: '+response.status);font=new File([await response.blob()],'umeplus-gothic.ttf');log('Standard font loaded: '+font.size)}const rewrite = !!prefix || (!large&&file.name!=='prepared-v42.mkxpz') || entries.some(entry => (entry.flags & 8) || entry.name !== entry.name.normalize('NFC'));
 if(rewrite){stage('Repacking ZIP from slices');const normalizedPaths=new Set();const parts=[],central=[];let offset=0,centralSize=0;for(const e of entries){if(!e.name.startsWith(prefix)||e.name.length<=prefix.length||(!large&&e.name.slice(prefix.length)==='Fonts/'+font.name))continue;const archivePath=e.name.slice(prefix.length).normalize('NFC');
 if(archivePath.includes('\\')||archivePath.split('/').some((part,index,parts)=>part==='.'||part==='..'||(!part&&index!==parts.length-1))||normalizedPaths.has(archivePath))throw Error('Unsafe or duplicate ZIP path after NFC');
@@ -1047,19 +1194,21 @@ const nonblockingAudio = audioEnabled && $('audioNonblocking').checked;
 log('V53: audio sync=' + !nonblockingAudio);
 log('Audio: output=' + audioEnabled + ' / buffer=' + (extraAudioBuffer ? '128 ms' : 'core default') +
     ' / non-threaded=' + nonThreadedAudio);
-const gl2=$('gl2').checked;if(gl2)HTMLCanvasElement.prototype.getContext=function(type,attrs){if(this===$('canvas')&&(type==='webgl'||type==='experimental-webgl')){const ctx=origGetContext.call(this,'webgl2',attrs);if(ctx)return ctx}return origGetContext.call(this,type,attrs)};const chunkedRom=large&&!diskRomPath;stage(diskRomPath?'Nostalgist.prepare: engine only, ROM stays in OPFS':chunkedRom?'V37: engine allocation only (no ROM transfer)':'Nostalgist.prepare: engine allocation and ROM transfer');instance=await Nostalgist.prepare({element:$('canvas'),core:{name:'mkxp-z',js:new URL('mkxp_z_libretro.js',base).href,wasm:new URL('mkxp_z_libretro.wasm',base).href},rom:(diskRomPath||chunkedRom)?undefined:{fileName:'game.mkxpz',fileContent:rom},emscriptenModule:{...(diskRomPath?{preRun:[module=>{module.ENV.OPFS_MOUNT=opfsMount}]}:{}),print:(m)=>runtimeOutput('STDOUT',m),printErr:(m)=>runtimeOutput('STDERR',m)},retroarchCoreConfig:{'mkxp-z_saveStateSize':'64','mkxp-z_preload-30315f72756e74696d655f74726163652e7262':'enabled','mkxp-z_rgssVersion':'inherit',...((!audioEnabled||nonThreadedAudio)?{'mkxp-z_threadedAudio':'disabled'}:{}),...($('fontfix').checked?{"mkxp-z_preload-30305f666f6e745f66616c6c6261636b2e7262":'enabled'}:{}),...($('fastcore').checked?{'mkxp-z_frameSkip':'enabled','mkxp-z_textureSync':'lazy','mkxp-z_subImageFix':'default'}:{})},retroarchConfig:{...touchKeyBindings,...($('vxCheats').checked?cheatKeyBinding:{}),savefile_directory:saveDirectory,savefiles_in_content_dir:false,sort_savefiles_enable:false,sort_savefiles_by_content_enable:false,system_directory:'/home/web_user/retroarch/userdata/system',log_verbosity:true,savestate_auto_load:false,savestate_thumbnail_enable:false,rewind_enable:false,...($('native').checked?{video_scale:1,video_fullscreen:false,video_windowed_fullscreen:false}:{}),stdin_cmd_enable:true,video_shader_enable:false,audio_enable:audioEnabled,audio_mute_enable:!audioEnabled,...(nonblockingAudio?{audio_sync:false}:{}),...(extraAudioBuffer?{audio_latency:128}:{}),...(nonThreadedAudio?{audio_threaded_enable:false}: {})},onLog:(...args)=>log('CORE '+args.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '))});stage('Nostalgist.prepare completed; installing runtime files');const fs=instance.getEmscriptenFS();const mod=instance.getEmscripten().Module;log('V43: conservative graphics compatibility; audio core threading independently configured');
+const gl2=$('gl2').checked;if(gl2)HTMLCanvasElement.prototype.getContext=function(type,attrs){if(this===$('canvas')&&(type==='webgl'||type==='experimental-webgl')){const ctx=origGetContext.call(this,'webgl2',attrs);if(ctx)return ctx}return origGetContext.call(this,type,attrs)};const chunkedRom=large&&!diskRomPath;stage(diskRomPath?'Nostalgist.prepare: engine only, ROM stays in OPFS':chunkedRom?'V37: engine allocation only (no ROM transfer)':'Nostalgist.prepare: engine allocation and ROM transfer');instance=await Nostalgist.prepare({element:$('canvas'),core:{name:'mkxp-z',js:new URL('mkxp_z_libretro.js',base).href,wasm:new URL('mkxp_z_libretro.wasm',base).href},rom:(diskRomPath||chunkedRom)?undefined:{fileName:'game.mkxpz',fileContent:rom},emscriptenModule:{...(diskRomPath?{preRun:[module=>{module.ENV.OPFS_MOUNT=opfsMount}]}:{}),print:(m)=>runtimeOutput('STDOUT',m),printErr:(m)=>runtimeOutput('STDERR',m)},retroarchCoreConfig:{'mkxp-z_saveStateSize':'64','mkxp-z_preload-30315f72756e74696d655f74726163652e7262':'enabled','mkxp-z_rgssVersion':'inherit',...((!audioEnabled||nonThreadedAudio)?{'mkxp-z_threadedAudio':'disabled'}:{}),...($('fontfix').checked?{"mkxp-z_preload-30305f666f6e745f66616c6c6261636b2e7262":'enabled'}:{}),...($('fastcore').checked?{'mkxp-z_frameSkip':'enabled','mkxp-z_textureSync':'lazy','mkxp-z_subImageFix':'default'}:{})},retroarchConfig:{...touchKeyBindings,...($('vxCheats').checked?cheatKeyBinding:{}),savefile_directory:saveDirectory,savefiles_in_content_dir:false,sort_savefiles_enable:false,sort_savefiles_by_content_enable:false,system_directory:'/home/web_user/retroarch/userdata/system',log_verbosity:true,savestate_auto_load:false,savestate_thumbnail_enable:false,rewind_enable:false,...($('native').checked?{video_scale:1,video_fullscreen:false,video_windowed_fullscreen:false}:{}),stdin_cmd_enable:true,video_shader_enable:false,audio_enable:audioEnabled,audio_mute_enable:!audioEnabled,...(audioEnabled?{audio_volume:-6}:{}),...(nonblockingAudio?{audio_sync:false}:{}),...(extraAudioBuffer?{audio_latency:128}:{}),...(nonThreadedAudio?{audio_threaded_enable:false}: {})},onLog:(...args)=>log('CORE '+args.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '))});stage('Nostalgist.prepare completed; installing runtime files');const fs=instance.getEmscriptenFS();const mod=instance.getEmscripten().Module;log('V43: conservative graphics compatibility; audio core threading independently configured');
 if(diskRomPath)mod.arguments=[...(mod.arguments||[]),diskRomPath];
 if(chunkedRom){const p='/home/web_user/retroarch/userdata/content/game.mkxpz';stage('V37: engine ready; allocating ROM file');const stream=fs.open(p,'w+');try{fs.ftruncate(stream.fd,rom.size);for(let offset=0;offset<rom.size;offset+=4*1024*1024){const bytes=new Uint8Array(await rom.slice(offset,offset+4*1024*1024).arrayBuffer());fs.write(stream,bytes,0,bytes.length,offset);if(offset%(32*1024*1024)===0){stage('V37: ROM transfer '+Math.round(offset/rom.size*100)+'%');await new Promise(r=>setTimeout(r,0))}}}finally{fs.close(stream)}mod.arguments=[...(mod.arguments||[]),p];rom=null;file=null;stage('V39: chunked ROM transfer complete at '+p);}
 if($('gc').checked){if(mod.ENV){Object.assign(mod.ENV,{RUBY_GC_HEAP_GROWTH_FACTOR:'1.2',RUBY_GC_MALLOC_LIMIT:'16777216',RUBY_GC_OLDMALLOC_LIMIT:'33554432'});log('GC ENV assigned; Ruby uptake unverified')}else log('GC ENV unavailable')}log('FS.init: '+typeof fs.init+' / FS.writeFile: '+typeof fs.writeFile+' / FS.readFile: '+typeof fs.readFile+' / EmscriptenSendCommand: '+typeof mod.EmscriptenSendCommand);if(typeof fs.writeFile!=='function'||typeof fs.readFile!=='function')throw Error('FS read/write API missing');const probe='/rgss-fs-probe.txt';fs.writeFile(probe,new Uint8Array([82,71,83,83]));try{if(String(fs.readFile(probe))!=='82,71,83,83')throw Error('FS probe mismatch');log('FS read/write probe OK')}finally{fs.unlink(probe)}const sys='/home/web_user/retroarch/userdata/system/mkxp-z';function mkdir(p){let q='';for(const n of p.split('/').filter(Boolean)){q+='/'+n;try{fs.mkdir(q)}catch(e){if(!fs.stat(q).mode||!(fs.stat(q).mode&16384))throw e}}}mkdir(sys+'/Fonts');fs.writeFile(sys+'/Fonts/'+font.name,new Uint8Array(await font.arrayBuffer()));log('System font installed: '+font.name);if($('fontfix').checked){const p=sys+'/Scripts/Preload';mkdir(p);const data=new TextEncoder().encode("module MkxpzFontMapper\n  FALLBACK = \"UmePlus Gothic\"\n  WIN = [\"ＭＳ Ｐゴシック\",\"ＭＳ ゴシック\",\"ＭＳ Ｐ明朝\",\"ＭＳ 明朝\",\"MS PGothic\",\"MS Gothic\",\"MS PMincho\",\"MS Mincho\",\"Arial\",\"Courier New\",\"メイリオ\",\"Meiryo\",\"VL Gothic\"].freeze\n  @seen = {}\n  def self.trace(k,v)\n    return if @seen[k] || @seen.size >= 80\n    @seen[k] = true\n    puts v\n  end\n  def self.map(n)\n    a = n.is_a?(Array) ? n : [n]\n    a = a.map { |x| s=x.to_s; WIN.include?(s) || !Font.__original_exist_font?(s) ? FALLBACK : s }\n    (a+[FALLBACK]).uniq\n  end\nend\nif Font.exist?(MkxpzFontMapper::FALLBACK)\n  class Font\n    class << self\n      alias __original_exist_font? exist?\n      alias __original_default_font= default_name=\n      def exist?(n)\n        r=__original_exist_font?(n)\n        MkxpzFontMapper.trace([:check,n.inspect],\"[FONT CHECK] #{n.inspect} => #{r}\")\n        r || MkxpzFontMapper::WIN.include?(n.to_s)\n      end\n      def default_name=(n)\n        a=MkxpzFontMapper.map(n)\n        MkxpzFontMapper.trace([:default,n.inspect],\"[FONT DEFAULT] #{n.inspect} -> #{a.inspect}\")\n        self.__original_default_font = a\n      end\n    end\n    alias __original_font_init initialize\n    alias __original_font_name= name=\n    def initialize(*args)\n      unless args.empty?\n        args[0]=MkxpzFontMapper.map(args[0])\n      end\n      __original_font_init(*args)\n    end\n    def name=(n)\n      a=MkxpzFontMapper.map(n)\n      MkxpzFontMapper.trace([:name,n.inspect],\"[FONT NAME] #{n.inspect} -> #{a.inspect}\")\n      self.__original_font_name = a\n    end\n  end\n  puts \"[FONT PRELOAD] active\"\n  Font.default_name = Font.default_name\nelse\n  puts \"[FONT PRELOAD] fallback unavailable; unchanged\"\nend\n");fs.writeFile(p+'/00_font_fallback.rb',data);log('Font preload installed: '+p+'/00_font_fallback.rb');log('Font preload option: mkxp-z_preload-30305f666f6e745f66616c6c6261636b2e7262=enabled');}try {
-  const response = await fetch('./runtime-trace.rb?v=59');
+  const response = await fetch('./runtime-trace.rb?v=61');
   if (!response.ok) throw Error('HTTP ' + response.status);
-  let preload = await response.text();
+  let preload = '# Runtime options\n' +
+    'SAFARI_ASSET_TRACE = ' + $('debug').checked + '\n' +
+    'SAFARI_BATTLE_HUD = ' + $('showBattleHud').checked + '\n' + await response.text();
   cheatsReady = false;
   cheatMenuOpen = false;
   $('openCheats').hidden = true;
   if ($('vxCheats').checked) {
     try {
-      const cheats = await fetch('./vx-cheats.rb?v=60');
+      const cheats = await fetch('./vx-cheats.rb?v=61');
       if (!cheats.ok) throw Error('HTTP ' + cheats.status);
       preload += '\n' + await cheats.text();
       cheatsReady = true;
@@ -1096,13 +1245,13 @@ if (gameDir) {
   $('saveStatus').textContent = count
     ? '起動前にセーブを復元：' + count + '件'
     : 'セーブ未検出。ゲーム内で保存すると端末に記録します。';
-}log('Core arguments: '+JSON.stringify(mod.arguments));log('Starting core; audio output disabled='+$('silent').checked);stage(diskRomPath?'Core start: mount OPFS and open game':'Core start: game loading');await instance.start();$('openCheats').hidden = !cheatsReady;stage('Core start returned');
+}log('Core arguments: '+JSON.stringify(mod.arguments));log('Starting core; audio output disabled='+$('silent').checked);stage(diskRomPath?'Core start: mount OPFS and open game':'Core start: game loading');await instance.start();$('openCheats').hidden = !cheatsReady;stage('Core start returned');$('playLoading').hidden=true;
 if(diskRomPath){
   setTimeout(()=>{
     try{const details=fs.stat(diskRomPath);stage('OPFS ROM visible to core: '+details.size+' bytes')}
     catch(e){log('OPFS ROM path could not be verified: '+e.message)}
   },3000);
-}HTMLCanvasElement.prototype.getContext=origGetContext;measure=true;if(gameDir)monitorGameSaves(fs,gameDir,syncDrive);else $('flushSave').onclick=()=>{$('saveStatus').textContent='端末保存不可：ゲーム保存領域を開けません';log('Manual save unavailable: no game directory')};log('Launch returned');for(const sec of [5,15,30,60,120,180,300,600])setTimeout(()=>{log('After '+sec+'s: canvas '+$('canvas').width+'x'+$('canvas').height+' / visibility '+document.visibilityState+' / HEAP '+(mod.HEAPU8?.byteLength??mod.HEAP8?.byteLength??mod.HEAP32?.buffer?.byteLength??mod.wasmMemory?.buffer?.byteLength??'unknown'))},sec*1000)}catch(e){if(!importOnly)startAudioObservation(false);HTMLCanvasElement.prototype.getContext=origGetContext;$('debug').checked=true;$('log').hidden=false;stage('Launch exception: '+String(e));log('Launch error: '+String(e));log(e.stack||'No stack');$('importStatus').textContent=importOnly?'インポート失敗: '+e.message:$('importStatus').textContent;}finally{$('start').disabled=false;$('importGame').disabled=false}}
+}HTMLCanvasElement.prototype.getContext=origGetContext;measure=true;if($('debug').checked)requestAnimationFrame(tick);if(gameDir)monitorGameSaves(fs,gameDir,syncDrive);else $('flushSave').onclick=()=>{$('saveStatus').textContent='端末保存不可：ゲーム保存領域を開けません';log('Manual save unavailable: no game directory')};log('Launch returned');for(const sec of [5,15,30,60,120,180,300,600])setTimeout(()=>{log('After '+sec+'s: canvas '+$('canvas').width+'x'+$('canvas').height+' / visibility '+document.visibilityState+' / HEAP '+(mod.HEAPU8?.byteLength??mod.HEAP8?.byteLength??mod.HEAP32?.buffer?.byteLength??mod.wasmMemory?.buffer?.byteLength??'unknown'))},sec*1000)}catch(e){if(!importOnly){startAudioObservation(false);showSetupAfterError()}HTMLCanvasElement.prototype.getContext=origGetContext;$('debug').checked=true;$('log').hidden=false;stage('Launch exception: '+String(e));log('Launch error: '+String(e));log(e.stack||'No stack');$('importStatus').textContent=importOnly?'インポート失敗: '+e.message:$('importStatus').textContent;}finally{$('start').disabled=false;$('importGame').disabled=false}}
 $('start').onclick=()=>launchGame(false);$('importGame').onclick=()=>launchGame(true);
 $('openCheats').onclick = async () => {
   const button = $('openCheats');

@@ -48,7 +48,9 @@ module SafariTrace
   def self.after_frame
     @frames += 1
     current = now
-    sample_battle_hud(current) unless defined?(RGSS_VERSION)
+    if !defined?(RGSS_VERSION) && (!defined?(SAFARI_BATTLE_HUD) || SAFARI_BATTLE_HUD)
+      sample_battle_hud(current)
+    end
     return if @last_frame_sample && current - @last_frame_sample < 2.0
 
     map = defined?($game_map) && $game_map
@@ -107,10 +109,19 @@ module SafariTrace
 end
 
 SafariTrace.mark("preload active")
-SafariTrace.wrap_asset(Bitmap, :initialize, "Bitmap") if defined?(Bitmap)
-if defined?(Audio)
-  [:bgm_play, :bgs_play, :me_play, :se_play].each do |method|
-    SafariTrace.wrap_asset(Audio.singleton_class, method, "Audio.#{method}")
+if !defined?(SAFARI_ASSET_TRACE) || SAFARI_ASSET_TRACE
+  SafariTrace.wrap_asset(Bitmap, :initialize, "Bitmap") if defined?(Bitmap)
+  if defined?(Audio)
+    [:bgm_play, :bgs_play, :me_play, :se_play].each do |method|
+      SafariTrace.wrap_asset(Audio.singleton_class, method, "Audio.#{method}")
+    end
+  end
+elsif defined?(Warning) && Warning.respond_to?(:warn)
+  warn_original = Warning.method(:warn)
+  Warning.define_singleton_method(:warn) do |message, **options|
+    next if message.include?("warning: Object#id will be deprecated; use Object#object_id")
+
+    warn_original.call(message, **options)
   end
 end
 if defined?(Graphics) && Graphics.respond_to?(:update)
