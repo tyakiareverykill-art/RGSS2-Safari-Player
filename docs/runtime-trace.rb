@@ -100,7 +100,7 @@ module SafariTrace
         SafariTrace.end_asset(label, token)
         result
       rescue StandardError => error
-        SafariTrace.mark("#{label} exception #{error.class}")
+        SafariTrace.mark("#{label} exception #{error.class} asset=#{SafariTrace.argument(args.first)}")
         raise
       end
       send(visibility, method)
