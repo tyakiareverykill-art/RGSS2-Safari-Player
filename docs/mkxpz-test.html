@@ -27,7 +27,8 @@ body.play-active{margin:0;overflow:hidden;overscroll-behavior:none}
   padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
     max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
   overflow:hidden;background:#111827}
-#playToolbar{grid-area:toolbar;display:flex;justify-content:flex-end}
+#playToolbar{grid-area:toolbar;position:relative;display:flex;align-items:stretch;gap:6px}
+#playView #returnToSetup{margin-left:auto}
 #playView button{margin:0;min-height:44px;padding:4px 8px;border:1px solid #94a3b8;border-radius:8px;background:#e2e8f0;color:#111827}
 #playView button:active,#playView button[data-held]{background:#93c5fd}
 #playView button:disabled{opacity:.55}
@@ -37,11 +38,13 @@ body.play-active{margin:0;overflow:hidden;overscroll-behavior:none}
 #gameDisplay{grid-area:game;min-height:0;display:flex;flex-direction:column;align-items:stretch}
 #gameDisplay canvas{flex:1;width:100%!important;height:0!important;min-height:0;max-height:none!important}
 #playActions{grid-area:actions;align-self:center;min-width:0}
-#playView #extraKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0}
+#playView #extraKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 6px}
 #playView #extraKeys button{min-width:0;padding:2px;font-size:14px}
-#playTools{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+#playView #actionPad button[data-key="Shift"]{padding-inline:2px;font-size:13px;white-space:nowrap}
+#playTools{display:flex;gap:4px}
 #playTools button{font-size:13px}
-#audioStatus{flex:1 0 100%;font-size:12px;margin:0}
+#audioStatus{position:absolute;z-index:1;top:calc(100% + 4px);left:0;max-width:min(100%,260px);
+  padding:4px 8px;border-radius:6px;background:#1e293b;font-size:12px;margin:0;pointer-events:none}
 #audioStatus:empty{display:none}
 #playLoading{position:absolute;z-index:1;align-self:center;justify-self:center;max-width:75%;padding:12px 16px;
   border-radius:8px;background:#1e293b;color:white;overflow-wrap:anywhere;pointer-events:none}
@@ -63,9 +66,16 @@ body.play-active{margin:0;overflow:hidden;overscroll-behavior:none}
   #battleHud .battle-actor{padding:2px 4px}
   #battleHud .battle-stat{font-size:12px}
 }
-</style></head><body><main id="setup"><h2>mkxp-z / CRuby V61</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><button id="exportArK">ArK用セーブZIPを作成</button><a id="downloadArK" hidden download="ArkRPG-Saves-RJ119804.zip">ZIPをダウンロード</a><p id="exportArKStatus" role="status"></p><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioNonblocking" type="checkbox">音声割り込み時の停止を抑える（試験）</label><label><input id="audioBuffer" type="checkbox" checked>音切れ対策（バッファを拡大）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><p><label><input id="showBattleHud" type="checkbox" checked>戦闘中のHP・SPを別表示</label></p><button id="start">開始</button><p><span id="hud">計測待機</span></p><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox">診断ログ表示</label><pre id="log"></pre></main>
+</style></head><body><main id="setup"><h2>mkxp-z / CRuby V62</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><button id="exportArK">ArK用セーブZIPを作成</button><a id="downloadArK" hidden download="ArkRPG-Saves-RJ119804.zip">ZIPをダウンロード</a><p id="exportArKStatus" role="status"></p><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioNonblocking" type="checkbox">音声割り込み時の停止を抑える（試験）</label><label><input id="audioBuffer" type="checkbox" checked>音切れ対策（バッファを拡大）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><p><label><input id="showBattleHud" type="checkbox" checked>戦闘中のHP・SPを別表示</label></p><button id="start">開始</button><p><span id="hud">計測待機</span></p><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox">診断ログ表示</label><pre id="log"></pre></main>
 <section id="playView" aria-label="ゲーム画面" hidden>
-  <div id="playToolbar"><button id="returnToSetup" type="button">起動画面に戻る</button></div>
+  <div id="playToolbar">
+    <div id="playTools">
+      <button id="openCheats" hidden>チート</button>
+      <button id="resumeAudio" hidden>音声を再開</button>
+    </div>
+    <span id="audioStatus" role="status"></span>
+    <button id="returnToSetup" type="button">起動画面に戻る</button>
+  </div>
   <div id="playLoading" role="status" hidden></div>
   <div id="gameDisplay"><canvas id="canvas" width="544" height="416"></canvas><div id="battleHud" role="group" aria-label="戦闘中のパーティのHPとSP" hidden></div></div><div id="pad">
   <div id="directionPad" role="group" aria-label="十字キー">
@@ -75,16 +85,18 @@ body.play-active{margin:0;overflow:hidden;overscroll-behavior:none}
     <button class="pad-right" data-key="ArrowRight" aria-label="右">→</button>
     <button class="pad-down" data-key="ArrowDown" aria-label="下">↓</button>
   </div>
-</div><div id="playActions"><div id="actionPad" role="group" aria-label="操作">
-    <button data-key="z">Z</button><button data-key="x">X</button>
-    <button data-key="Shift" aria-label="ダッシュ（Shift）">ダッシュ<br><small>Shift</small></button>
-    <button data-key="Escape">Menu</button>
+</div>
+  <div id="playActions">
+    <div id="extraKeys" role="group" aria-label="ゲームの追加キー">
+      <button data-key="a" aria-label="A（外伝の戦闘中は装備）">A 装備</button><button data-key="s">S</button><button data-key="d">D</button>
+      <button data-key="q">Q</button><button data-key="w">W</button>
+    </div>
+    <div id="actionPad" role="group" aria-label="操作">
+      <button data-key="z">Z</button><button data-key="x">X</button>
+      <button data-key="Shift" aria-label="ダッシュ（Shift）">ダッシュ<br><small>Shift</small></button>
+      <button data-key="Escape">Menu</button>
+    </div>
   </div>
-<div id="extraKeys" role="group" aria-label="ゲームの追加キー">
-  <button data-key="a" aria-label="A（外伝の戦闘中は装備）">A 装備</button><button data-key="s">S</button><button data-key="d">D</button>
-  <button data-key="q">Q</button><button data-key="w">W</button>
-</div><div id="playTools"><button id="openCheats" hidden>チート</button><button id="resumeAudio" hidden>音声を再開</button><span id="audioStatus" role="status"></span>
-  </div></div>
   <dialog id="returnDialog" aria-labelledby="returnTitle">
     <h2 id="returnTitle">起動画面に戻りますか？</h2>
     <p>ゲームを終了します。ゲーム内でセーブしていない進行は失われます。</p>
@@ -1208,7 +1220,7 @@ if($('gc').checked){if(mod.ENV){Object.assign(mod.ENV,{RUBY_GC_HEAP_GROWTH_FACTO
   $('openCheats').hidden = true;
   if ($('vxCheats').checked) {
     try {
-      const cheats = await fetch('./vx-cheats.rb?v=61');
+      const cheats = await fetch('./vx-cheats.rb?v=62');
       if (!cheats.ok) throw Error('HTTP ' + cheats.status);
       preload += '\n' + await cheats.text();
       cheatsReady = true;

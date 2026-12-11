@@ -3,14 +3,15 @@ module SafariVxCheats
   @wall = false
   @no_encounters = false
   @encounter_player_classes = {}
+  @ap_boost = false
   @open = false
   ROOT = ["アイテム", "武器", "防具", "所持金 +10000", "壁抜け", "パーティのレベルアップ",
           "ランダムエンカウントなし", "パーティメンバーのHPを1にする",
-          "全パッシブスキルを取得・マスター"].freeze
+          "AP獲得量100倍"].freeze
   LEVELS = 5
   ENCOUNTERS = 6
   HP_TO_ONE = 7
-  MASTER_PASSIVES = 8
+  AP_BOOST = 8
 
   def self.tick
     return if @open
@@ -64,33 +65,40 @@ module SafariVxCheats
     @no_encounters
   end
 
-  def self.master_passives
-    actors = $game_party.members.compact
-    return "対象のメンバーがいません" if actors.empty?
-
-    skills = ($data_skills || []).compact.select { |skill| skill.respond_to?(:passive?) && skill.passive? && !skill.name.to_s.strip.empty? }
-    return "対応するパッシブスキルが見つかりません" if skills.empty?
-    unless skills.all? { |skill| skill.respond_to?(:need_ap) } &&
-           actors.all? { |actor| [:skills, :learn_skill, :skill_ap, :change_ap, :restore_passive_rev].all? { |method| actor.respond_to?(method) } }
-      return "このゲームのマスター方式には未対応です"
-    end
-
-    mastered = 0
-    actors.each do |actor|
-      skills.each do |skill|
-        required = skill.need_ap
-        actor.change_ap(skill, required) if required > 0 && actor.skill_ap(skill.id) < required
+  def self.toggle_ap_boost
+    unless @ap_hook
+      if defined?(Game_Actor) && Game_Actor.method_defined?(:gain_ap)
+        original = Game_Actor.instance_method(:gain_ap)
+        Game_Actor.define_method(:gain_ap) do |amount, *args, **options, &block|
+          original.bind(self).call(SafariVxCheats.boost_ap(amount), *args, **options, &block)
+        end
+        @ap_hook = "Game_Actor#gain_ap"
+      elsif defined?(Game_Troop) && Game_Troop.method_defined?(:ap_total)
+        original = Game_Troop.instance_method(:ap_total)
+        Game_Troop.define_method(:ap_total) do |*args, **options, &block|
+          SafariVxCheats.boost_ap(original.bind(self).call(*args, **options, &block))
+        end
+        @ap_hook = "Game_Troop#ap_total"
+      else
+        SafariTrace.mark("AP boost unavailable: no supported gain method")
+        return "このゲームのAP獲得方式には未対応です"
       end
-      available = actor.skills.map(&:id)
-      skills.each { |skill| actor.learn_skill(skill.id) unless available.include?(skill.id) }
-      actor.restore_passive_rev
-      available = actor.skills.map(&:id)
-      mastered += skills.count { |skill| available.include?(skill.id) && actor.skill_ap(skill.id) >= skill.need_ap }
     end
-    total = actors.length * skills.length
-    return "全員がマスター（#{actors.length}人 × #{skills.length}種）" if mastered == total
+    @ap_boost = !@ap_boost
+    @ap_gain_logged = false
+    SafariTrace.mark("AP boost #{@ap_boost ? 'on' : 'off'} via #{@ap_hook}")
+    "AP獲得量100倍 #{@ap_boost ? 'ON' : 'OFF'}"
+  end
 
-    "マスター確認 #{mastered} / #{total} 件"
+  def self.boost_ap(amount)
+    return amount unless @ap_boost && amount.is_a?(Numeric) && amount.positive?
+
+    boosted = amount * 100
+    unless @ap_gain_logged
+      SafariTrace.mark("AP gained: #{amount} -> #{boosted}")
+      @ap_gain_logged = true
+    end
+    boosted
   end
 
   def self.menu
@@ -110,7 +118,6 @@ module SafariVxCheats
     current_message = ""
     released = false
     redraw = true
-    confirm_master = false
     loop do
       Graphics.update
       Input.update
@@ -119,18 +126,11 @@ module SafariVxCheats
       end
       if released
         if Input.trigger?(Input::B)
-          if confirm_master
-            confirm_master = false
-          elsif catalog
-            catalog, index = nil, category
-          else
-            break
-          end
+          break unless catalog
+          catalog, index = nil, category
           current_message = ""
           redraw = true
         elsif Input.repeat?(Input::UP) || Input.repeat?(Input::DOWN)
-          current_message = "" if confirm_master
-          confirm_master = false
           length = catalog ? catalog.length : ROOT.length
           index = (index + (Input.repeat?(Input::UP) ? -1 : 1)) % length unless length.zero?
           redraw = true
@@ -177,14 +177,8 @@ module SafariVxCheats
             current_message = catalog.empty? ? "対象のメンバーがいません" : ""
           elsif index == ENCOUNTERS
             current_message = toggle_encounters
-          elsif index == MASTER_PASSIVES
-            if confirm_master
-              confirm_master = false
-              current_message = master_passives
-            else
-              confirm_master = true
-              current_message = "全員に適用します。Zで実行、Xで取消"
-            end
+          elsif index == AP_BOOST
+            current_message = toggle_ap_boost
           else
             toggle_wall
             current_message = @wall ? "壁抜け ON" : "壁抜け OFF"
@@ -218,6 +212,7 @@ module SafariVxCheats
                   end
           label += (@wall ? "  ON" : "  OFF") if !catalog && top + row == 4
           label += (@no_encounters ? "  ON" : "  OFF") if !catalog && top + row == ENCOUNTERS
+          label += (@ap_boost ? "  ON" : "  OFF") if !catalog && top + row == AP_BOOST
           bitmap.draw_text(15, y, width - 30, 24, label)
         end
         bitmap.draw_text(12, height - 54, width - 24, 24, current_message)
