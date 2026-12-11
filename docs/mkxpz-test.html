@@ -30,6 +30,7 @@ body.play-active{margin:0;overflow:hidden;overscroll-behavior:none}
 #playToolbar{grid-area:toolbar;position:relative;display:flex;align-items:stretch;gap:6px}
 #playView #returnToSetup{margin-left:auto}
 #playView button{margin:0;min-height:44px;padding:4px 8px;border:1px solid #94a3b8;border-radius:8px;background:#e2e8f0;color:#111827}
+#playView [data-key]{touch-action:none}
 #playView button:active,#playView button[data-held]{background:#93c5fd}
 #playView button:disabled{opacity:.55}
 #playView #pad{grid-area:dpad;justify-content:center}
@@ -66,7 +67,7 @@ body.play-active{margin:0;overflow:hidden;overscroll-behavior:none}
   #battleHud .battle-actor{padding:2px 4px}
   #battleHud .battle-stat{font-size:12px}
 }
-</style></head><body><main id="setup"><h2>mkxp-z / CRuby V62</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><button id="exportArK">ArK用セーブZIPを作成</button><a id="downloadArK" hidden download="ArkRPG-Saves-RJ119804.zip">ZIPをダウンロード</a><p id="exportArKStatus" role="status"></p><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioNonblocking" type="checkbox">音声割り込み時の停止を抑える（試験）</label><label><input id="audioBuffer" type="checkbox" checked>音切れ対策（バッファを拡大）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><p><label><input id="showBattleHud" type="checkbox" checked>戦闘中のHP・SPを別表示</label></p><button id="start">開始</button><p><span id="hud">計測待機</span></p><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox">診断ログ表示</label><pre id="log"></pre></main>
+</style></head><body><main id="setup"><h2>mkxp-z / CRuby V63</h2><p id="status" role="status"></p><p id="launchStatus" role="status"></p><button id="isolate">起動環境を再準備</button><p><label><input type="checkbox" id="memoryRom" checked> OPFSマウント回避（分割メモリ転送・実験）</label></p><button id="importGame">ゲームを事前インポート</button><p id="importStatus" role="status"></p><input id="file" type="file" accept=".zip,.mkxpz,.7z"><p><select id="savedGame"><option value="">保存済みゲームを選択</option></select></p><p id="saveStatus" role="status">ゲームを起動するとセーブの監視を開始します</p><button id="flushSave" disabled>セーブを端末に保存</button><button id="exportArK">ArK用セーブZIPを作成</button><a id="downloadArK" hidden download="ArkRPG-Saves-RJ119804.zip">ZIPをダウンロード</a><p id="exportArKStatus" role="status"></p><details><summary>Googleドライブ同期</summary><label for="driveUrl">Save ManagerのウェブアプリURL</label> <input id="driveUrl" type="url" autocomplete="off" spellcheck="false"> <button id="connectDrive">接続</button><p id="driveStatus" role="status">未接続</p><p>初回は接続してください。連携用タブを開いたままなら、再読み込み後は自動で再接続します。</p></details><details><summary>ArKの外伝セーブを同期</summary><p>同じ番号のセーブは端末にバックアップしてから置き換えます。</p><input id="arkZip" type="file" accept=".zip"><button id="importArk">このZIPを端末に取り込む</button><button id="syncArk">取り込んだセーブをDriveへ同期</button><button id="exportArkBackup">取り込み前のバックアップを書き出す</button><p id="arkStatus" role="status"></p></details><p>日本語フォント（標準搭載・任意で上書き）</p><input id="font" type="file" accept=".ttf,.otf"><p>展開済み RPGVX RTP ZIP（保存済みRTPがあれば空欄で起動できます）</p><input id="rtp" type="file" accept=".zip"><p>公式VX RTP ZIP（Setup.exe入り）</p><input id="officialRtp" type="file" accept=".zip"><button id="extractRtp">RTPを展開・端末に保存</button><button id="exportRtp">保存済みRTP ZIPを書き出す</button><p id="rtpStatus"></p><label><input id="silent" type="checkbox" checked>音声出力なし（安定モード）</label><label><input id="audioNonblocking" type="checkbox">音声割り込み時の停止を抑える（試験）</label><label><input id="audioBuffer" type="checkbox" checked>音切れ対策（バッファを拡大）</label><label><input id="syncaudio" type="checkbox" checked>非スレッド音声</label><label><input id="gl2" type="checkbox">WebGL2強制（実験）</label><label><input id="gc" type="checkbox">Ruby GC調整（実験）</label><label><input id="fastcore" type="checkbox">コア高速化設定（実験）</label><label><input id="native" type="checkbox" checked>低解像度描画</label><label><input id="fontfix" type="checkbox" checked>日本語フォントPreload（実験）</label><p><label><input id="vxCheats" type="checkbox">チートメニュー（VX・外伝向け）</label><br><small>有効にして起動し、マップ上で「チート」を押すと開きます。</small></p><p><label><input id="showBattleHud" type="checkbox" checked>戦闘中のHP・SPを別表示</label></p><button id="start">開始</button><p><span id="hud">計測待機</span></p><button id="copylog">ログをコピー</button><label><input id="debug" type="checkbox">診断ログ表示</label><pre id="log"></pre></main>
 <section id="playView" aria-label="ゲーム画面" hidden>
   <div id="playToolbar">
     <div id="playTools">
@@ -1273,48 +1274,110 @@ $('openCheats').onclick = async () => {
   catch (error) { log('チート入力: ' + error.message); }
   finally { button.disabled = false; }
 };
-const copyButton=$('copylog');let copyTouch=false;copyButton.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();copyTouch=true;window.getSelection()?.removeAllRanges()},{passive:false});copyButton.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault();window.getSelection()?.removeAllRanges();if(copyTouch){copyTouch=false;copyButton.click()}},{passive:false});copyButton.addEventListener('touchcancel',()=>{copyTouch=false;window.getSelection()?.removeAllRanges()});document.addEventListener('selectionchange',()=>{const sel=window.getSelection();if(sel&&!sel.isCollapsed){const n=sel.anchorNode;const el=n?.nodeType===1?n:n?.parentElement;if(!el?.closest('#log'))sel.removeAllRanges()}});const isLogTarget=e=>e.target instanceof Element&&!!e.target.closest('#log');for(const type of ['contextmenu','selectstart','dragstart'])document.addEventListener(type,e=>{if(!isLogTarget(e))e.preventDefault()},{capture:true});$('pad').addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();window.getSelection()?.removeAllRanges()},{passive:false});$('pad').addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});const activeKeys = new Map();
-function pressControl(key) {
-  if (activeKeys.has(key)) return;
+const copyButton=$('copylog');let copyTouch=false;copyButton.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();copyTouch=true;window.getSelection()?.removeAllRanges()},{passive:false});copyButton.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault();window.getSelection()?.removeAllRanges();if(copyTouch){copyTouch=false;copyButton.click()}},{passive:false});copyButton.addEventListener('touchcancel',()=>{copyTouch=false;window.getSelection()?.removeAllRanges()});document.addEventListener('selectionchange',()=>{const sel=window.getSelection();if(sel&&!sel.isCollapsed){const n=sel.anchorNode;const el=n?.nodeType===1?n:n?.parentElement;if(!el?.closest('#log'))sel.removeAllRanges()}});const isLogTarget=e=>e.target instanceof Element&&!!e.target.closest('#log');for(const type of ['contextmenu','selectstart','dragstart'])document.addEventListener(type,e=>{if(!isLogTarget(e))e.preventDefault()},{capture:true});const playButtons = Array.from(playView.querySelectorAll('[data-key], #openCheats, #resumeAudio, #returnToSetup'));
+const activeKeys = new Map();
+const activeTouches = new Map();
+const activePointers = new Map();
+const minPressMs = 80;
+
+function pressControl(button) {
+  if (!instance || !measure) return false;
+  const key = button.dataset.key;
+  const existing = activeKeys.get(key);
+  if (existing && !existing.timer) return false;
+  if (existing) {
+    clearTimeout(existing.timer);
+    activeKeys.delete(key);
+    existing.release();
+  }
   const runner = instance;
   const gamepadButton = touchPad[key];
-  const code = key.length === 1 ? 'Key' + key.toUpperCase() : key === 'Shift' ? 'ShiftLeft' : key;
-  const keyboard = type => $('canvas').dispatchEvent(new KeyboardEvent(type, {key, code, bubbles:true, cancelable:true}));
+  const keyboard = type => $('canvas').dispatchEvent(new KeyboardEvent(type, {
+    key, code:key, bubbles:true, cancelable:true
+  }));
   pendingInput = performance.now();
-  if (gamepadButton && runner) {
-    runner.pressDown(gamepadButton);
-    activeKeys.set(key, () => runner.pressUp(gamepadButton));
-  } else {
-    keyboard('keydown');
-    activeKeys.set(key, () => keyboard('keyup'));
+  if (gamepadButton) runner.pressDown(gamepadButton);
+  else keyboard('keydown');
+  button.dataset.held = '';
+  activeKeys.set(key, {
+    started: pendingInput,
+    release() {
+      delete button.dataset.held;
+      if (gamepadButton) runner.pressUp(gamepadButton);
+      else keyboard('keyup');
+    }
+  });
+  return true;
+}
+
+function releaseControl(key, immediate = false) {
+  const press = activeKeys.get(key);
+  if (!press) return;
+  const remaining = minPressMs - (performance.now() - press.started);
+  if (!immediate && remaining > 0) {
+    if (!press.timer) press.timer = setTimeout(() => releaseControl(key, true), remaining);
+    return;
+  }
+  clearTimeout(press.timer);
+  activeKeys.delete(key);
+  press.release();
+}
+
+function containsPoint(button, touch) {
+  if (button.hidden || button.disabled) return false;
+  const box = button.getBoundingClientRect();
+  return box.width > 0 && box.height > 0 && touch.clientX >= box.left && touch.clientX < box.right &&
+    touch.clientY >= box.top && touch.clientY < box.bottom;
+}
+
+window.addEventListener('touchstart', event => {
+  if (playView.hidden || returnDialog.open || returning) return;
+  for (const touch of event.changedTouches) {
+    // Check viewport coordinates against the actual rotated button rectangles.
+    const button = playButtons.find(candidate => containsPoint(candidate, touch));
+    if (!button) continue;
+    if (event.cancelable) event.preventDefault();
+    if (!button.dataset.key || pressControl(button)) activeTouches.set(touch.identifier, button);
+  }
+}, {capture:true, passive:false});
+
+function finishTouches(event) {
+  for (const touch of event.changedTouches) {
+    const button = activeTouches.get(touch.identifier);
+    if (!button) continue;
+    activeTouches.delete(touch.identifier);
+    if (event.cancelable) event.preventDefault();
+    const canceled = event.type === 'touchcancel';
+    if (button.dataset.key) releaseControl(button.dataset.key, canceled);
+    else if (!canceled && !returnDialog.open && containsPoint(button, touch)) button.click();
   }
 }
-function releaseControl(key) {
-  const release = activeKeys.get(key);
-  activeKeys.delete(key);
-  if (release) release();
+for (const type of ['touchend', 'touchcancel']) {
+  window.addEventListener(type, finishTouches, {capture:true, passive:false});
 }
-for (const button of document.querySelectorAll('[data-key]')) {
-  const key = button.dataset.key;
-  let pointer = null;
-  button.onpointerdown = event => {
-    if (event.button !== 0 || pointer !== null) return;
+
+for (const button of playButtons.filter(button => button.dataset.key)) {
+  button.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' || event.button !== 0 || !pressControl(button)) return;
     event.preventDefault();
-    pointer = event.pointerId;
-    button.setPointerCapture(pointer);
-    button.dataset.held = '';
-    pressControl(key);
-  };
-  button.onpointerup = button.onpointercancel = button.onlostpointercapture = event => {
-    if (event.pointerId !== pointer) return;
-    pointer = null;
-    delete button.dataset.held;
-    releaseControl(key);
-  };
+    activePointers.set(event.pointerId, button);
+  });
+  button.addEventListener('click', event => {
+    if (event.detail === 0 && pressControl(button)) releaseControl(button.dataset.key);
+  });
+}
+for (const type of ['pointerup', 'pointercancel']) {
+  window.addEventListener(type, event => {
+    const button = activePointers.get(event.pointerId);
+    if (!button) return;
+    activePointers.delete(event.pointerId);
+    releaseControl(button.dataset.key, type === 'pointercancel');
+  });
 }
 function releaseAllControls() {
-  for (const key of activeKeys.keys()) releaseControl(key);
-  for (const button of document.querySelectorAll('[data-held]')) delete button.dataset.held;
+  activeTouches.clear();
+  activePointers.clear();
+  for (const key of activeKeys.keys()) releaseControl(key, true);
 }
 window.addEventListener('blur', releaseAllControls);
 document.addEventListener('visibilitychange', () => {
